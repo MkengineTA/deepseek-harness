@@ -238,7 +238,26 @@ Process-local `agent/assistant-stream` frames carry live presentation. Durable r
 
 ## `LlmFailure`
 
-Every thrown or in-band final-adapter failure normalizes to one serializable provider-neutral payload. `providerRetryAfterMs` is a validated positive delay requested by the provider, not a retry decision; `ProviderRequestId` and `ProviderTraceId` are opaque branded strings for diagnostics, and a response may carry either, both, or neither. A failed response reports them in `LlmFailure.requestId` and `LlmFailure.traceId`; a successful response reports them as `requestId` and `traceId` on its `finish` chunk, and both reach the Session log inside the attempt's stream.
+Every thrown or in-band final-adapter failure normalizes to one serializable provider-neutral payload. `providerRetryAfterMs` is a validated positive delay requested by the provider, not a retry decision; `ProviderRequestId` and `ProviderTraceId` are opaque branded strings for diagnostics, and a response may carry either, both, or neither. A failed response reports them in `LlmFailure.requestId` and `LlmFailure.traceId`; a successful response reports them as `requestId` and `traceId` on its `finish` chunk, and both reach the Session log inside the attempt's stream. A completed tool call rejected before dispatch carries `toolCall` facts and the provider's terminal reason instead of its raw argument text.
+
+```ts type-equiv
+/** Why completed tool-call arguments could not be executed. */
+type ToolCallArgumentProblem = 'incomplete-json' | 'invalid-json' | 'not-object'
+```
+
+```ts type-equiv
+/** Provider-neutral facts about one completed tool call rejected before dispatch. */
+interface ToolCallArgumentFailure {
+  /** Tool name from the completed call. */
+  readonly toolName: string
+  /** Classification of the received argument text. */
+  readonly problem: ToolCallArgumentProblem
+  /** Number of UTF-16 code units received. */
+  readonly receivedLength: number
+  /** Parser diagnostic without the received argument text. */
+  readonly detail?: string
+}
+```
 
 ```ts type-equiv
 /** Serializable provider or transport failure facts; policy decides whether they are retryable. */
@@ -262,6 +281,17 @@ interface LlmFailure {
    * selected occurrences in an `image/offload` event and retries the step.
    */
   readonly offloadImages?: number
+  /**
+   * Facts about a completed tool call whose arguments were rejected before any
+   * tool ran. Present with code `INVALID_TOOL_ARGUMENTS` when the adapter can
+   * classify the received argument text.
+   */
+  readonly toolCall?: ToolCallArgumentFailure
+  /**
+   * Provider-reported terminal reason when the failure occurred after a
+   * completed provider response.
+   */
+  readonly providerStopReason?: string
 }
 ```
 

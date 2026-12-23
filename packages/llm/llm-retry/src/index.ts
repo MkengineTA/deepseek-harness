@@ -10,11 +10,35 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { z as zod } from 'zod'
 import type { Agent, RequestFinishAction, RequestFinishPayload } from '@deepseek-ai/dsh-agent'
-import type { LlmFailure, ResolvedRetryPolicy } from '@deepseek-ai/dsh-llm'
+import { boundToolCallArgumentDetail, createUserMessage } from '@deepseek-ai/dsh-llm'
+import type {
+  ContextFormed,
+  LlmFailure,
+  ResolvedRetryPolicy,
+  ToolCallArgumentProblem,
+  UserMessage,
+} from '@deepseek-ai/dsh-llm'
+import type { SessionSeq } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-session-projection'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { RetryId } from './brand.ts'
 import type { LlmRetryEventData } from './types.ts'
+
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    /**
+     * Model-visible notice that a failed request is retried with corrective feedback.
+     * The source carries the recovery class, attempt number, and presentation
+     * summary; the message text is the exact feedback delivered to the model.
+     * @persistenceAttribution
+     */
+    'llm-recovery': {
+      readonly kind: 'llm-recovery'
+      readonly recovery: 'tool-arguments'
+      readonly attempt: number
+    } & ContextFormed
+  }
+}
 
 export type { LlmRetryEventData, LlmRetryStartedEventData } from './types.ts'
 export { RetryId } from './brand.ts'
@@ -81,6 +105,71 @@ function retryStateKey(provider: string, policyKey: string): string {
   return JSON.stringify([provider, policyKey])
 }
 
+type RecoveryStrategy = 'backoff' | 'feedback'
+
+/** Stable, content-free key for comparing consecutive failures in one retry chain. */
+function failureSignature(failure: LlmFailure): string {
+  return JSON.stringify([
+    failure.code,
+    failure.status ?? null,
+    failure.toolCall?.toolName ?? null,
+    failure.toolCall?.problem ?? null,
+  ])
+}
+
+/** Rejected completed tool arguments are model-correctable; all other failures are transient. */
+function recoveryStrategy(failure: LlmFailure): RecoveryStrategy {
+  return failure.code === 'INVALID_TOOL_ARGUMENTS' ? 'feedback' : 'backoff'
+}
+
+const TOOL_ARGUMENT_PROBLEM_LABELS: Readonly<Record<ToolCallArgumentProblem, string>> = {
+  'incomplete-json': 'incomplete JSON arguments',
+  'not-object': 'tool arguments that are not one JSON object',
+  'invalid-json': 'invalid JSON arguments',
+}
+
+function toolArgumentProblemLabel(problem: ToolCallArgumentProblem | undefined): string {
+  return problem === undefined ? 'invalid arguments' : TOOL_ARGUMENT_PROBLEM_LABELS[problem]
+}
+
+/**
+ * Build the model-visible recovery notice for a rejected completed tool call.
+ * It names the tool, failure class, received length, and parser detail without
+ * repeating the received arguments.
+ */
+function recoveryMessage(
+  failure: LlmFailure,
+  retry: number,
+  repeat: number,
+  policy: ResolvedRetryPolicy,
+): UserMessage {
+  const tool = failure.toolCall
+  const subject = tool === undefined ? 'a tool call' : `tool call "${tool.toolName}"`
+  const problem = toolArgumentProblemLabel(tool?.problem)
+  let facts = problem
+  if (tool !== undefined) {
+    const detail = tool.detail === undefined ? '' : `; ${boundToolCallArgumentDetail(tool.detail)}`
+    facts = `${problem}; received ${tool.receivedLength} characters${detail}`
+  }
+  const guidance = repeat > 1
+    ? `The same failure has occurred ${repeat} times in a row. Change the approach: use smaller tool calls, split the operation, or choose another tool.`
+    : 'Continue the task from the current session history. If the call is large, split it into smaller tool calls or choose another tool.'
+  const budget = policy.mode === 'normal' ? ` (${retry}/${policy.maxRetries})` : ''
+  return createUserMessage({
+    content: [{
+      type: 'text',
+      text: `The previous response was rejected before any tool ran: ${subject} had ${facts}. No tool was executed. ${guidance}`,
+    }],
+    source: {
+      kind: 'llm-recovery',
+      recovery: 'tool-arguments',
+      attempt: retry,
+      form: 'notice',
+      summary: `Tool arguments rejected; retrying${budget}`,
+    },
+  })
+}
+
 function cancellableDelay(delayMs: number, signal: AbortSignal): Promise<boolean> {
   if (signal.aborted) return Promise.resolve(false)
   return new Promise((resolve) => {
@@ -99,6 +188,8 @@ function cancellableDelay(delayMs: number, signal: AbortSignal): Promise<boolean
 interface RetryStateEntry {
   retry: number
   retryId: RetryId
+  failureKey?: string
+  repeat?: number
 }
 
 type LlmRetryState = Record<string, RetryStateEntry>
@@ -107,6 +198,8 @@ type LlmRetryState = Record<string, RetryStateEntry>
 const llmRetryStateSchema: zod.ZodType<LlmRetryState> = zod.record(zod.string(), zod.object({
   retry: zod.number().int().nonnegative(),
   retryId: zod.string(),
+  failureKey: zod.string().optional(),
+  repeat: zod.number().int().positive().optional(),
 })) as unknown as zod.ZodType<LlmRetryState>
 
 /**
@@ -122,7 +215,7 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
   validateConfig(config)
   const projectionReady = ctx.sessionProjections.register({
     key: 'llmRetry',
-    stateVersion: 1,
+    stateVersion: 2,
     stateSchema: llmRetryStateSchema,
     init: () => ({}),
     apply: (state, event) => {
@@ -131,7 +224,13 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
       const key = retryStateKey(event.data.provider, event.data.policyKey)
       const entry = state[key]
       if (entry?.retry === event.data.retry && entry.retryId === event.data.retryId) return state
-      return { ...state, [key]: { retry: event.data.retry, retryId: event.data.retryId } }
+      const failureKey = failureSignature(event.data.failure)
+      const repeat = event.data.repeat
+        ?? (entry?.failureKey === failureKey ? (entry.repeat ?? 1) + 1 : 1)
+      return {
+        ...state,
+        [key]: { retry: event.data.retry, retryId: event.data.retryId, failureKey, repeat },
+      }
     },
   })
   const random = internals.random ?? Math.random
@@ -155,9 +254,17 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
     retry: number,
     retryId: RetryId,
     delayMs: number,
+    strategy: RecoveryStrategy,
+    repeat: number,
+    feedbackSeq: SessionSeq | undefined,
     signal: AbortSignal,
   ): Promise<RequestFinishAction> {
     const fusedSignal = AbortSignal.any([signal, lifetime.signal])
+    const recoveryFields = {
+      strategy,
+      repeat,
+      ...feedbackSeq === undefined ? {} : { feedbackSeq },
+    }
     const eventData: LlmRetryEventData = policy.mode === 'normal'
       ? {
         retryId,
@@ -169,6 +276,7 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
         retry,
         maxRetries: policy.maxRetries,
         delayMs,
+        ...recoveryFields,
         failure,
       }
       : {
@@ -180,10 +288,15 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
         policyKey,
         retry,
         delayMs,
+        ...recoveryFields,
         failure,
       }
     agent.session.append('llm/retry', eventData)
-    if (!await cancellableDelay(delayMs, fusedSignal)) return
+    if (delayMs > 0) {
+      if (!await cancellableDelay(delayMs, fusedSignal)) return
+    } else if (fusedSignal.aborted) {
+      return
+    }
     agent.session.append('llm/retry-started', { retryId, turn, step, retry })
     return { kind: 'retry' }
   }
@@ -223,8 +336,20 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
     if (policy.mode === 'normal' && previousRetry >= policy.maxRetries) return next()
     const retry = previousRetry + 1
     const retryId = previous?.retryId ?? brandString<RetryId>(randomUUID())
+    const strategy = recoveryStrategy(failure)
+    const failureKey = failureSignature(failure)
+    const repeat = previous?.failureKey === failureKey ? (previous.repeat ?? 1) + 1 : 1
+    const feedbackSeq = strategy === 'feedback'
+      ? agent.session.append(
+        'user/message',
+        recoveryMessage(failure, retry, repeat, policy),
+        { surfaceOp: 'append' },
+      ).seq
+      : undefined
     let delayMs: number
-    if (failure.providerRetryAfterMs !== undefined
+    if (strategy === 'feedback') {
+      delayMs = 0
+    } else if (failure.providerRetryAfterMs !== undefined
       && Number.isFinite(failure.providerRetryAfterMs)
       && failure.providerRetryAfterMs > 0) {
       if (failure.providerRetryAfterMs > policy.maxDelayMs) {
@@ -237,7 +362,10 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
       delayMs = localDelay(policy, retry, random)
     }
 
-    return backoff(agent, turn, step, failure, provider, policy, policyKey, retry, retryId, delayMs, signal)
+    return backoff(
+      agent, turn, step, failure, provider, policy, policyKey,
+      retry, retryId, delayMs, strategy, repeat, feedbackSeq, signal,
+    )
   }
 
   const disposeListener = ctx.on('agent/request-finish', (

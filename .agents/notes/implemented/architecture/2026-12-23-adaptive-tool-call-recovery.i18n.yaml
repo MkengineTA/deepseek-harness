@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for 2026-12-23-adaptive-tool-call-recovery.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-23-adaptive-tool-call-recovery.md
+/agent-note-adaptive-tool-call-recovery:
+  en: a2bc6964976a94d6
+  zh: 08138389bcff9693
+/agent-note-adaptive-tool-call-recovery/problem:
+  en: 56395e8bdcd27329
+  zh: 04c22c7c47862455
+/agent-note-adaptive-tool-call-recovery/decision:
+  en: 0bac5da24de3020f
+  zh: 055a177afb1f916d
+/agent-note-adaptive-tool-call-recovery/alternatives-considered:
+  en: 9447ab111ddc5c47
+  zh: b72b66036ace7183
+/agent-note-adaptive-tool-call-recovery/consequences:
+  en: 26b225c15307ebfc
+  zh: 2bb535c1dfc7fbe6
+/agent-note-adaptive-tool-call-recovery/testing:
+  en: 069fc6cfb28ba3b0
+  zh: e20d5b49498e9663

@@ -1,7 +1,7 @@
 /** Translate Messages events while preserving block order and cumulative usage. */
 
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
+import { inspectToolCallArguments, LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { ContentBlock, FinishReason, StreamChunk, TokenUsage } from '@deepseek-ai/dsh-llm'
 import { object, replayState } from './replay.ts'
 import type { ReplayBlock } from './replay.ts'
@@ -91,17 +91,24 @@ function deltaChunk(block: Block, raw: unknown): StreamChunk | undefined {
 
 /** Reject completed model-generated tool arguments that are not one JSON object.
  * @param call - a closed tool-call block.
- * @throws LlmError `INVALID_TOOL_ARGUMENTS` naming the tool, why the arguments were rejected, and the received text.
+ * @param providerStopReason - provider terminal reason carried beside the failure.
+ * @param identity - identifiers of the HTTP response carrying the rejected call.
+ * @throws LlmError `INVALID_TOOL_ARGUMENTS` naming the tool, why the arguments were rejected, and the received length.
  */
-function checkToolArguments(call: Extract<ContentBlock, { type: 'tool-call' }>): void {
-  let problem = 'Tool arguments must be a JSON object'
-  try {
-    const parsed: unknown = JSON.parse(call.arguments)
-    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) return
-  } catch (error) {
-    problem = (error as Error).message
-  }
-  throw new LlmError(`Tool call "${call.name}": ${problem}\n\nReceived arguments:\n${call.arguments}`, 'INVALID_TOOL_ARGUMENTS')
+function checkToolArguments(
+  call: Extract<ContentBlock, { type: 'tool-call' }>,
+  providerStopReason: string,
+  identity: ResponseIdentity,
+): void {
+  const inspection = inspectToolCallArguments(call.name, call.arguments)
+  if (inspection.ok) return
+  throw LlmError.fromFailure({
+    message: inspection.message,
+    code: 'INVALID_TOOL_ARGUMENTS',
+    toolCall: inspection.failure,
+    providerStopReason,
+    ...identity,
+  })
 }
 
 /** Build the failure for a `refusal` stop, keeping the provider's explanation such as blocked images. */
@@ -185,7 +192,7 @@ export async function* translate(
       // Truncated tool JSON is retained in the stream, then pruned by the shared assembler.
       if (reason.kind !== 'max-tokens') {
         for (const { content } of blocks.values()) {
-          if (content.type === 'tool-call') checkToolArguments(content)
+          if (content.type === 'tool-call') checkToolArguments(content, reason.kind, identity)
         }
       }
       yield { type: 'usage', usage }

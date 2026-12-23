@@ -129,6 +129,7 @@ const configure = (maxTokens: number): ConfigureCall =>
 | [`src/error.ts`](src/error.ts) | `HarnessError`/`LlmError` 分类体系与提供方无关失败 code |
 | [`src/content.ts`](src/content.ts) | 生成文件和图片的句柄文本，并转换请求历史 |
 | [`src/adapter-failure.ts`](src/adapter-failure.ts) | 把失败归一化为终止 finish 分片 |
+| [`src/tool-call-arguments.ts`](src/tool-call-arguments.ts) | 已完成工具调用参数分类与安全诊断 |
 
 ### 主流程
 

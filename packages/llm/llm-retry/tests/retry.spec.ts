@@ -86,6 +86,17 @@ function textResponse(text: string): StreamChunk[] {
   ]
 }
 
+function toolCallResponse(id: string, name: string, args: object): StreamChunk[] {
+  const callId = brandString<ToolCallId>(id)
+  const argumentsText = JSON.stringify(args)
+  return [
+    { type: 'block-start', index: 0, blockType: 'tool-call' },
+    { type: 'tool-call-delta', index: 0, id: callId, name, argumentsDelta: argumentsText },
+    { type: 'block-end', index: 0, block: { type: 'tool-call', id: callId, name, arguments: argumentsText } },
+    { type: 'finish', reason: { kind: 'tool-calls' } },
+  ]
+}
+
 /**
  * A degenerate empty provider completion as an error finish chunk. Both
  * adapters emit this shape and the EMPTY_RESPONSE code (the field the policy
@@ -197,7 +208,13 @@ describe('retry projection', () => {
     const definition = definitions.find(spec => spec.key === 'llmRetry')!
     const event: SessionEvent = {
       type: 'llm/retry',
-      data: { provider: 'mock', policyKey: 'policy', retry: 1, retryId: 'retry-1' },
+      data: {
+        provider: 'mock',
+        policyKey: 'policy',
+        retry: 1,
+        retryId: 'retry-1',
+        failure: { code: 'SERVER', message: 'busy' },
+      },
     } as never
     const state = definition.apply({}, event)
 
@@ -236,8 +253,12 @@ describe('provider-routed retry policy', () => {
       retry: 1,
       maxRetries: 2,
       delayMs: 500,
+      strategy: 'backoff',
+      repeat: 1,
       failure: { message: 'busy', code: 'RATE_LIMIT', status: 429 },
     })
+    expect(agent.session.snapshotEvents().some(event =>
+      event.type === 'user/message' && event.data.source.kind === 'llm-recovery')).toBe(false)
     expect(adapter.requests).toHaveLength(1)
     await vi.advanceTimersByTimeAsync(499)
     expect(adapter.requests).toHaveLength(1)
@@ -1077,5 +1098,164 @@ describe('provider-routed retry policy', () => {
     await expect(async () => {
       await retry.apply(ctx, { retryPolciy: {} } as unknown as retryConfig)
     }).rejects.toThrow(/unknown key "retryPolciy"/)
+  })
+})
+
+describe('adaptive tool-call recovery', () => {
+  it('keeps executed tool results and appends feedback before retrying the failed step', async () => {
+    const adapter = new ScriptedAdapter([
+      toolCallResponse('call-1', 'count', {}),
+      new LlmError('tool arguments rejected', 'INVALID_TOOL_ARGUMENTS', {
+        toolCall: {
+          toolName: 'count',
+          problem: 'incomplete-json',
+          receivedLength: 12,
+          detail: 'Unterminated string in JSON',
+        },
+        providerStopReason: 'toolUse',
+      }),
+      textResponse('done'),
+    ])
+    ;({ ctx: context } = await harness(adapter))
+    let executions = 0
+    context.tools.register(defineContentToolFixture({
+      name: 'count',
+      description: 'Count executions',
+      parameters: {},
+      async execute() { executions++; return [{ type: 'text', text: 'counted' }] },
+    }))
+    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-after-tool'), {
+      provider: 'mock',
+      model: 'mock',
+    })
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
+    await agent.whenIdle()
+
+    const events = agent.session.snapshotEvents()
+    const toolResult = events.find(event => event.type === 'tool/result')
+    const feedback = events.find((event): event is SessionEvent<'user/message'> =>
+      event.type === 'user/message' && event.data.source.kind === 'llm-recovery')
+    expect(executions).toBe(1)
+    expect(adapter.requests).toHaveLength(3)
+    expect(toolResult).toBeDefined()
+    expect(feedback).toBeDefined()
+    expect(toolResult!.seq).toBeLessThan(feedback!.seq)
+    expect(feedback!.data.content).toHaveLength(1)
+    expect(feedback!.data.content[0]).toHaveProperty('text', expect.stringContaining('No tool was executed.'))
+    const retryEvent = events.find(event => event.type === 'llm/retry')
+    expect(retryEvent?.data).toMatchObject({
+      strategy: 'feedback',
+      repeat: 1,
+      feedbackSeq: feedback!.seq,
+      failure: {
+        toolCall: { toolName: 'count', problem: 'incomplete-json', receivedLength: 12 },
+        providerStopReason: 'toolUse',
+      },
+    })
+    const retriedRequest = adapter.requests[2]!
+    expect(retriedRequest.messages).toContainEqual(expect.objectContaining({
+      role: 'tool',
+      toolCallId: 'call-1',
+    }))
+    expect(JSON.stringify(retriedRequest.messages)).toContain('llm-recovery')
+    expect(events.find(event => event.type === 'turn/end')).toMatchObject({
+      data: { reason: { kind: 'completed' } },
+    })
+  })
+
+  it('escalates repeated identical failures and stops at the configured budget', async () => {
+    const failure = () => new LlmError(
+      'Tool call "count": incomplete JSON arguments (received 12 characters; Unterminated string in JSON). No tool was executed.',
+      'INVALID_TOOL_ARGUMENTS',
+      {
+        toolCall: {
+          toolName: 'count',
+          problem: 'incomplete-json',
+          receivedLength: 12,
+          detail: 'Unterminated string in JSON',
+        },
+        providerStopReason: 'toolUse',
+      },
+    )
+    const adapter = new ScriptedAdapter([failure(), failure(), failure()])
+    ;({ ctx: context } = await harness(adapter, { mock: normalConfig({ maxRetries: 2 }) }))
+    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-exhausted'), {
+      provider: 'mock',
+      model: 'mock',
+    })
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
+    await agent.whenIdle()
+
+    const events = agent.session.snapshotEvents()
+    expect(adapter.requests).toHaveLength(3)
+    const feedbacks = events.filter((event): event is SessionEvent<'user/message'> =>
+      event.type === 'user/message' && event.data.source.kind === 'llm-recovery')
+    expect(feedbacks).toHaveLength(2)
+    expect(feedbacks[0]!.data.content).toHaveLength(1)
+    expect(feedbacks[0]!.data.content[0]).toHaveProperty(
+      'text',
+      expect.stringContaining('Continue the task from the current session history.'),
+    )
+    expect(feedbacks[1]!.data.content).toHaveLength(1)
+    expect(feedbacks[1]!.data.content[0]).toHaveProperty(
+      'text',
+      expect.stringContaining('The same failure has occurred 2 times in a row.'),
+    )
+    const retries = events.filter((event): event is SessionEvent<'llm/retry'> => event.type === 'llm/retry')
+    expect(retries.map(event => ({
+      strategy: event.data.strategy,
+      repeat: event.data.repeat,
+      delayMs: event.data.delayMs,
+      feedbackSeq: event.data.feedbackSeq,
+    }))).toEqual([
+      { strategy: 'feedback', repeat: 1, delayMs: 0, feedbackSeq: feedbacks[0]!.seq },
+      { strategy: 'feedback', repeat: 2, delayMs: 0, feedbackSeq: feedbacks[1]!.seq },
+    ])
+    const ending = events.at(-1)
+    expect(ending).toMatchObject({
+      type: 'turn/end',
+      data: {
+        reason: {
+          kind: 'error',
+          error: { code: 'INVALID_TOOL_ARGUMENTS' },
+        },
+      },
+    })
+    expect(ending).toHaveProperty('data.reason.error.message', expect.stringContaining('No tool was executed.'))
+  })
+
+  it('treats schema-invalid arguments as a model-visible tool result without a request retry', async () => {
+    const adapter = new ScriptedAdapter([
+      toolCallResponse('bad-call', 'count', { wrong: true }),
+      textResponse('fixed'),
+    ])
+    ;({ ctx: context } = await harness(adapter))
+    let executions = 0
+    context.tools.register(defineContentToolFixture({
+      name: 'count',
+      description: 'Count a required value',
+      parameters: { value: { type: 'number', required: true } },
+      async execute() { executions++; return [{ type: 'text', text: 'counted' }] },
+    }))
+    const agent = await context.agentLoop.create(brandString<SessionId>('schema-invalid'), {
+      provider: 'mock',
+      model: 'mock',
+    })
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
+    await agent.whenIdle()
+
+    const events = agent.session.snapshotEvents()
+    expect(executions).toBe(0)
+    expect(adapter.requests).toHaveLength(2)
+    expect(events.some(event => event.type === 'llm/retry')).toBe(false)
+    expect(events.find(event => event.type === 'tool/result')).toMatchObject({
+      data: {
+        message: { isError: true },
+        error: { name: 'ToolArgsError', code: 'INVALID_ARGS' },
+      },
+    })
+    expect(events.find(event => event.type === 'turn/end')).toMatchObject({
+      data: { reason: { kind: 'completed' } },
+    })
   })
 })

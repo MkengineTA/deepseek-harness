@@ -44,6 +44,21 @@ export type {
   UserMessage,
 } from './message.ts'
 
+/** Why completed tool-call arguments could not be executed. */
+export type ToolCallArgumentProblem = 'incomplete-json' | 'invalid-json' | 'not-object'
+
+/** Provider-neutral facts about one completed tool call rejected before dispatch. */
+export interface ToolCallArgumentFailure {
+  /** Tool name from the completed call. */
+  readonly toolName: string
+  /** Classification of the received argument text. */
+  readonly problem: ToolCallArgumentProblem
+  /** Number of UTF-16 code units received. */
+  readonly receivedLength: number
+  /** Parser diagnostic without the received argument text. */
+  readonly detail?: string
+}
+
 /** Serializable provider or transport failure facts; policy decides whether they are retryable. */
 export interface LlmFailure {
   /** Human-readable provider or transport failure. */
@@ -65,6 +80,17 @@ export interface LlmFailure {
    * selected occurrences in an `image/offload` event and retries the step.
    */
   readonly offloadImages?: number
+  /**
+   * Facts about a completed tool call whose arguments were rejected before any
+   * tool ran. Present with code `INVALID_TOOL_ARGUMENTS` when the adapter can
+   * classify the received argument text.
+   */
+  readonly toolCall?: ToolCallArgumentFailure
+  /**
+   * Provider-reported terminal reason when the failure occurred after a
+   * completed provider response.
+   */
+  readonly providerStopReason?: string
 }
 
 /** Plain text visible to the end user. */

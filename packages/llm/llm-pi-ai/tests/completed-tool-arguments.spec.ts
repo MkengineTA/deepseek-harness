@@ -98,8 +98,20 @@ describe('completed tool-call arguments through the public runtime', () => {
   ] as const)('%s fails malformed completed arguments as INVALID_TOOL_ARGUMENTS without successful replay', async (api, events) => {
     const raw = '{"value":"unfinished'
     const { chunks, assembler, server } = await collect(api, events(raw))
-    expect(assembler.finish).toMatchObject({ kind: 'error', failure: { code: 'INVALID_TOOL_ARGUMENTS' } })
-    expect(assembler.finish).toHaveProperty('failure.message', expect.stringContaining(raw))
+    expect(assembler.finish).toMatchObject({
+      kind: 'error',
+      failure: {
+        code: 'INVALID_TOOL_ARGUMENTS',
+        providerStopReason: 'toolUse',
+        toolCall: {
+          toolName: 'count',
+          problem: 'incomplete-json',
+          receivedLength: raw.length,
+        },
+      },
+    })
+    expect(JSON.stringify(assembler.finish)).not.toContain(raw)
+    expect(assembler.finish).toHaveProperty('failure.message', expect.stringContaining('No tool was executed.'))
     expect(assembler.replayState).toBeUndefined()
     expect(chunks.filter(chunk => chunk.type === 'finish')).toHaveLength(1)
     expect(chunks.some(chunk => chunk.type === 'block-end' && chunk.block.type === 'tool-call')).toBe(false)
@@ -108,7 +120,13 @@ describe('completed tool-call arguments through the public runtime', () => {
 
   it.each(['null', '[]', '42'])('rejects non-object completed arguments %s', async (raw) => {
     const { assembler } = await collect('openai-completions', completionsEvents(raw))
-    expect(assembler.finish).toMatchObject({ kind: 'error', failure: { code: 'INVALID_TOOL_ARGUMENTS' } })
+    expect(assembler.finish).toMatchObject({
+      kind: 'error',
+      failure: {
+        code: 'INVALID_TOOL_ARGUMENTS',
+        toolCall: { toolName: 'count', problem: 'not-object', receivedLength: raw.length },
+      },
+    })
     expect(assembler.replayState).toBeUndefined()
   })
 
@@ -116,15 +134,24 @@ describe('completed tool-call arguments through the public runtime', () => {
     const raw = '{"value":"final-invalid'
     const { chunks, assembler } = await collect('openai-responses', responsesEvents(raw, '{"value":"valid-prefix"}'))
     expect(chunks).toContainEqual(expect.objectContaining({ type: 'tool-call-delta', argumentsDelta: '{"value":"valid-prefix"}' }))
-    expect(assembler.finish).toMatchObject({ kind: 'error', failure: { code: 'INVALID_TOOL_ARGUMENTS' } })
-    expect(assembler.finish).toHaveProperty('failure.message', expect.stringContaining(raw))
+    expect(assembler.finish).toMatchObject({
+      kind: 'error',
+      failure: {
+        code: 'INVALID_TOOL_ARGUMENTS',
+        toolCall: { toolName: 'count', problem: 'incomplete-json', receivedLength: raw.length },
+      },
+    })
+    expect(JSON.stringify(assembler.finish)).not.toContain(raw)
     expect(assembler.replayState).toBeUndefined()
   })
 
   it('retains the first completed-argument failure when several calls are invalid', async () => {
     const { assembler } = await collect('openai-responses', responsesEvents('[]', undefined, true, '[1]'))
-    expect(assembler.finish).toEqual({ kind: 'error', failure: {
-      code: 'INVALID_TOOL_ARGUMENTS', message: 'Tool call "count": Tool arguments must be a JSON object\n\nReceived arguments:\n[1]',
+    expect(assembler.finish).toMatchObject({ kind: 'error', failure: {
+      code: 'INVALID_TOOL_ARGUMENTS',
+      message: 'Tool call "count": tool arguments must be a JSON object (received 3 characters). No tool was executed.',
+      providerStopReason: 'toolUse',
+      toolCall: { toolName: 'count', problem: 'not-object', receivedLength: 3 },
     } })
     expect(assembler.replayState).toBeUndefined()
   })
