@@ -13929,7 +13929,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ToolCallArgumentFailure',
-    declaration: 'export interface ToolCallArgumentFailure {\n    readonly toolName: string;\n    readonly problem: ToolCallArgumentProblem;\n    readonly receivedLength: number;\n    readonly detail?: string;\n}',
+    declaration: 'export interface ToolCallArgumentFailure {\n    readonly toolName: string;\n    readonly problem: ToolCallArgumentProblem;\n    readonly receivedLength: number;\n}',
   },
   {
     name: 'ToolCallArgumentProblem',

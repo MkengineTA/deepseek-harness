@@ -56,7 +56,6 @@ export {
 } from './message.ts'
 export * from './retry-policy.ts'
 export {
-  boundToolCallArgumentDetail,
   formatToolCallArgumentFailure,
   inspectToolCallArguments,
 } from './tool-call-arguments.ts'

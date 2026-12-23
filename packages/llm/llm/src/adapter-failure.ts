@@ -7,7 +7,6 @@
 import { HarnessError } from './error.ts'
 import type { BuiltinLlmFailureCode } from './error.ts'
 import type { LlmFailure, ToolCallArgumentFailure, ToolCallArgumentProblem } from './types.ts'
-import { boundToolCallArgumentDetail } from './tool-call-arguments.ts'
 
 /**
  * Detach serializable provider facts from a value thrown by an adapter.
@@ -112,16 +111,14 @@ const TOOL_CALL_ARGUMENT_PROBLEMS: ReadonlySet<string> = new Set<ToolCallArgumen
 function snapshotToolCallArgumentFailure(value: unknown): ToolCallArgumentFailure | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   const candidate = value as Partial<ToolCallArgumentFailure>
-  const { toolName, problem, receivedLength, detail } = candidate
+  const { toolName, problem, receivedLength } = candidate
   if (typeof toolName !== 'string'
     || typeof problem !== 'string' || !TOOL_CALL_ARGUMENT_PROBLEMS.has(problem)
-    || !Number.isSafeInteger(receivedLength) || (receivedLength as number) < 0
-    || (detail !== undefined && typeof detail !== 'string')) return undefined
+    || !Number.isSafeInteger(receivedLength) || (receivedLength as number) < 0) return undefined
   return Object.freeze({
     toolName,
     problem,
     receivedLength: receivedLength as number,
-    ...detail === undefined ? {} : { detail: boundToolCallArgumentDetail(detail) },
   })
 }
 

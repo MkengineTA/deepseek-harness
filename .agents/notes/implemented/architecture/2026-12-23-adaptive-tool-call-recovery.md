@@ -12,7 +12,8 @@ A completed provider response can carry a tool call whose argument text is not o
 
 **Keep request recovery in `dsh-llm-retry`, but select the strategy from the failure class.**
 
-- `INVALID_TOOL_ARGUMENTS` is model-correctable. The executor appends one durable `user/message` with source kind `llm-recovery` before retrying. The notice names the tool, argument problem, received length, and bounded parser detail, states that no tool was executed, and never repeats the received arguments. A repeated provider-neutral failure signature escalates the notice.
+- `INVALID_TOOL_ARGUMENTS` is model-correctable. The executor appends one durable `user/message` with source kind `llm-recovery` before retrying. The notice names the tool, argument problem, and received length, states that no tool was executed, and never repeats the received arguments or parser text. A repeated provider-neutral failure signature escalates the notice.
+- The source kind is not `user`. Core Chat, session-title generation, the continuation projection, and the local `dsh-context` plugin classify the message as harness-injected context rather than human input, and its text begins with `Harness recovery notice:` so the model can make the same distinction. It grants no authority and is not a system or developer instruction.
 - Corrective recovery uses zero delay and the existing `maxRetries` budget. It adds no configuration and no second retry mechanism. Transient codes keep their existing provider-routed backoff, `Retry-After` handling, and unchanged-request behavior.
 - The notice is logged and therefore model-visible on the retried request. Already-recorded tool results remain in surface history, and the failed attempt's stream stays in `assistant/attempt` outside model history. No assistant tool call or tool result is fabricated.
 - `LlmFailure` carries optional `toolCall` facts and the provider's terminal reason. The pi-ai and DeepSeek adapters classify rejected completed arguments and produce a safe message without echoing the argument text. A provider terminal failure such as `length`, `error`, `aborted`, `pending`, or `deferred` stays authoritative instead of becoming `INVALID_TOOL_ARGUMENTS`.
@@ -34,7 +35,9 @@ A completed provider response can carry a tool call whose argument text is not o
 
 Corrective recovery adds one small user message per failed attempt, at the end of the request. The prefix before the failed attempt is unchanged, so provider cache reuse remains available. The model can see why the call was rejected and can change its tool choice or decomposition; the retry still occurs in the same open turn with all earlier tool results intact.
 
-The normal retry budget now bounds both transient and corrective recovery. Always mode remains an explicit unbounded provider policy and is not made finite by this change. Raw argument text remains in the durable `assistant/attempt` stream for replay and diagnosis, but failure messages, retry events, and recovery notices carry only structured facts, bounded parser detail, and the received length.
+The normal retry budget now bounds both transient and corrective recovery. Always mode remains an explicit unbounded provider policy for transient failures; model-correctable feedback is capped at three corrective retries so repeated invalid arguments cannot grow context or cost without limit. Raw argument text remains in the durable `assistant/attempt` stream for replay and diagnosis, but failure messages, retry events, and recovery notices carry only structured facts and the received length; parser text is never persisted or exposed.
+
+Compaction treats the notice as ordinary surface context and may summarize it; the source kind remains durable in the session log. Replay and restart preserve the source kind and the optional retry fields, and the retry projection rebuilds its corrective count from the durable events.
 
 Schema-invalid arguments are still handled by the tool pipeline as model-visible `tool/result` errors; they do not become request retries. Protocol failures other than rejected completed tool arguments keep their existing transient treatment.
 

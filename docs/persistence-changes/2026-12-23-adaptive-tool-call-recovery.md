@@ -9,7 +9,7 @@ English | [中文](2026-12-23-adaptive-tool-call-recovery.zh.md)
 
 ## Summary
 
-Adds optional structured tool-call argument facts and provider terminal reason to LLM failures, optional recovery strategy fields to llm/retry, and the attribution-only llm-recovery user-message source kind.
+Adds optional structured tool-call argument facts (tool name, fixed problem class, received length) and provider terminal reason to LLM failures, optional recovery strategy fields to llm/retry, and the attribution-only llm-recovery user-message source kind.
 
 ## Table of Contents
 
@@ -32,11 +32,11 @@ changes:
     decision: same-version
   - root: "event:assistant/attempt"
     previous: "2026-12-23-max-tokens-lowered-cap"
-    after: "a28f85f9f06fdf21f839fab276ab2d516eb0436e1ea24b084bb1c3406fe6b874"
+    after: "4bab0fbef3178969faf83f8c6d8213245cb59ac3c84ce4c6393260e335db613b"
     decision: same-version
   - root: "event:assistant/message"
     previous: "2026-12-23-max-tokens-lowered-cap"
-    after: "8a813fce42b9ad9cb1d1a518afb3b4470eb2bc12495da9dbce3c33bd0d2853d8"
+    after: "113d08c907acdbfa442a575b7d6a011271050b22aa4962fb170db7537d6b5f6f"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-11-25-latest-reminder-source"
@@ -44,7 +44,7 @@ changes:
     decision: same-version
   - root: "event:llm/retry"
     previous: "2026-12-21-response-identifiers"
-    after: "4c2ff2ade0f2ad965206315f4afebfa6a126da39f57bb7bb8757a480f1f71753"
+    after: "6d409b424e50b20cd368c514815d82ea653195cc172571605d6732636399a010"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-11-25-latest-reminder-source"
@@ -52,7 +52,7 @@ changes:
     decision: same-version
   - root: "event:turn/end"
     previous: "2026-12-21-response-identifiers"
-    after: "636ac747685003fad7d7633da91be05fc0834a64ef11d1d82f5ea55554b590ec"
+    after: "a4265a1a76b43a8c3f8074531201e1ff35845260d1ea008965c828faf0692795"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-11-25-latest-reminder-source"
@@ -63,12 +63,12 @@ changes:
 <a id="compatibility"></a>
 ## Compatibility
 
-Existing records remain valid: every added failure and retry field is optional, and readers that do not know them preserve the failure and retry chain without interpreting them. Older readers see a retry event without strategy or repeat as a normal retry, and an llm-recovery message as ordinary opaque user context; the source kind carries no authority, validation, or replay requirement, so replay and continuation logic continue to treat the original human input as the admitted work. New readers interpret the optional facts only when present; absence means legacy backoff recovery and no structured tool-call classification.
+Existing records remain valid: every added failure and retry field is optional, and readers that do not know them preserve the failure and retry chain without interpreting them. Older readers see a retry event without strategy or repeat as a normal retry, and an llm-recovery message as ordinary opaque user context; the source kind carries no authority, validation, or replay requirement, so replay and continuation logic continue to treat the original human input as the admitted work. The structured tool-call facts contain only a tool name, a fixed problem class, and the received length; they never contain raw arguments or parser text. This record describes the net change from the accepted baseline; an intermediate detail field from an earlier unmerged revision is not part of the transition.
 
 <a id="verification"></a>
 ## Verification
 
-pnpm exec vitest run packages/llm/llm/tests packages/llm/llm-retry/tests packages/llm/llm-pi-ai/tests packages/llm/llm-deepseek/tests packages/core/agent-loop/tests: 2333 tests passed. pnpm run build:native-system: built linux-x64 system.node.
+pnpm exec vitest run packages/llm/llm/tests packages/llm/llm-retry/tests packages/llm/llm-pi-ai/tests/completed-tool-arguments.spec.ts packages/llm/llm-pi-ai/tests/convert.spec.ts packages/llm/llm-deepseek/tests/stream.spec.ts: 567 tests passed. Full relevant suite, typecheck, lint, build and snapshot results are recorded in the pull request.
 
 <a id="dev-note"></a>
 ## Dev Note

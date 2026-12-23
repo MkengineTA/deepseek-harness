@@ -55,8 +55,6 @@ export interface ToolCallArgumentFailure {
   readonly problem: ToolCallArgumentProblem
   /** Number of UTF-16 code units received. */
   readonly receivedLength: number
-  /** Parser diagnostic without the received argument text. */
-  readonly detail?: string
 }
 
 /** Serializable provider or transport failure facts; policy decides whether they are retryable. */
