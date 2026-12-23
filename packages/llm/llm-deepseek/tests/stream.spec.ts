@@ -89,8 +89,8 @@ describe('Messages stream', () => {
   })
 
   it.each([
-    ['{"tasks": [{"id": "probe"', /^Tool call "read": incomplete JSON arguments \(received 25 characters; .*\)\. No tool was executed\.$/s],
-    ['{', /^Tool call "read": incomplete JSON arguments \(received 1 character; .*\)\. No tool was executed\.$/s],
+    ['{"tasks": [{"id": "probe"', /^Tool call "read": incomplete JSON arguments \(received 25 characters\)\. No tool was executed\.$/s],
+    ['{', /^Tool call "read": incomplete JSON arguments \(received 1 character\)\. No tool was executed\.$/s],
     ['[]', /^Tool call "read": tool arguments must be a JSON object \(received 2 characters\)\. No tool was executed\.$/],
     ['null', /^Tool call "read": tool arguments must be a JSON object \(received 4 characters\)\. No tool was executed\.$/],
   ])('fails completed non-object tool JSON %s as INVALID_TOOL_ARGUMENTS without repairing it', async (partial_json, message) => {
@@ -106,6 +106,26 @@ describe('Messages stream', () => {
       },
     })
     await expect(result).rejects.toThrow(message)
+  })
+
+  it('carries response identity on rejected completed arguments', async () => {
+    const identity = responseIdentity(new Headers({
+      'x-ds-request-id': 'req-tool-args',
+      'x-ds-trace-id': 'trace-tool-args',
+    }))
+    const result = chunks(translate(events([start,
+      { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: 'a', name: 'read', input: {} } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: '{"a":' } },
+      { type: 'content_block_stop', index: 0 }, ...end('tool_use')]), MODEL, identity))
+    await expect(result).rejects.toMatchObject({
+      code: 'INVALID_TOOL_ARGUMENTS',
+      failure: {
+        requestId: identity.requestId,
+        traceId: identity.traceId,
+        providerStopReason: 'tool-calls',
+        toolCall: { toolName: 'read', problem: 'incomplete-json' },
+      },
+    })
   })
 
   it('refuses unsupported response content, empty responses and premature EOF', async () => {

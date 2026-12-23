@@ -238,7 +238,7 @@ Process-local `agent/assistant-stream` frames carry live presentation. Durable r
 
 ## `LlmFailure`
 
-Every thrown or in-band final-adapter failure normalizes to one serializable provider-neutral payload. `providerRetryAfterMs` is a validated positive delay requested by the provider, not a retry decision; `ProviderRequestId` and `ProviderTraceId` are opaque branded strings for diagnostics, and a response may carry either, both, or neither. A failed response reports them in `LlmFailure.requestId` and `LlmFailure.traceId`; a successful response reports them as `requestId` and `traceId` on its `finish` chunk, and both reach the Session log inside the attempt's stream. A completed tool call rejected before dispatch carries `toolCall` facts and the provider's terminal reason instead of its raw argument text.
+Every thrown or in-band final-adapter failure normalizes to one serializable provider-neutral payload. `providerRetryAfterMs` is a validated positive delay requested by the provider, not a retry decision; `ProviderRequestId` and `ProviderTraceId` are opaque branded strings for diagnostics, and a response may carry either, both, or neither. A failed response reports them in `LlmFailure.requestId` and `LlmFailure.traceId`; a successful response reports them as `requestId` and `traceId` on its `finish` chunk, and both reach the Session log inside the attempt's stream. A completed tool call rejected before dispatch carries `toolCall` facts and the provider's terminal reason instead of its raw argument text or parser text.
 
 ```ts type-equiv
 /** Why completed tool-call arguments could not be executed. */
@@ -254,8 +254,6 @@ interface ToolCallArgumentFailure {
   readonly problem: ToolCallArgumentProblem
   /** Number of UTF-16 code units received. */
   readonly receivedLength: number
-  /** Parser diagnostic without the received argument text. */
-  readonly detail?: string
 }
 ```
 

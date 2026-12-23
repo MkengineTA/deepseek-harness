@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-挂载 `@deepseek-ai/dsh-llm-retry`，可在持久 agent 步骤边界重试失败的模型请求。提供方的 `retryPolicy` 设置可选择有界的 normal mode 重试或无上限的 always mode 重试；计划的尝试会在退避前写入会话日志，取消后历史仍保持一致。暂时性失败会带退避重试；在派发前被拒绝的已完成工具调用参数则改用模型可见的纠正反馈重试，让模型能够改变做法，同时已执行工具及其结果保留在历史中。重试会在同一个打开的轮次内重跑失败步骤，而直接 `ctx.llm.stream()` 调用仍只尝试一次。每次重试都会产生另一次提供方请求计费，always mode 会持续到成功、取消或释放。
+挂载 `@deepseek-ai/dsh-llm-retry`，可在持久 agent 步骤边界重试失败的模型请求。提供方的 `retryPolicy` 设置可选择有界的 normal mode 重试或无上限的 always mode 重试；计划的尝试会在退避前写入会话日志，取消后历史仍保持一致。暂时性失败会带退避重试；在派发前被拒绝的已完成工具调用参数则改用模型可见的纠正反馈重试，让模型能够改变做法，同时保留之前的工具结果。重试会在同一个打开的轮次内重跑失败步骤；直接 `ctx.llm.stream()` 调用仍只尝试一次。每次重试都会计费；always mode 对暂时性失败无上限，而纠正反馈最多允许三次重试。
 
 ## 目录
 
@@ -47,7 +47,7 @@ kind: "package-reference"
 - name: '@deepseek-ai/dsh-llm-retry'
 ```
 
-省略 `retryPolicy` 时使用 normal mode：对 `EMPTY_RESPONSE`、`INVALID_TOOL_ARGUMENTS`、`RATE_LIMIT`、`SERVER`、`TIMEOUT` 与 `TRANSPORT` 最多重试五次。暂时性 code 使用从 500 毫秒到 10 秒、带 10% 抖动的有界指数退避；`INVALID_TOOL_ARGUMENTS` 使用同一有界预算，但零延迟并附加模型可见的恢复通知。normal mode 可以更改其有界预算、合格 code 与退避；always mode 先询问下游恢复，然后无尝试上限地重试每个模型请求失败，只在成功、取消或插件释放时停止。
+省略 `retryPolicy` 时使用 normal mode：对 `EMPTY_RESPONSE`、`INVALID_TOOL_ARGUMENTS`、`RATE_LIMIT`、`SERVER`、`TIMEOUT` 与 `TRANSPORT` 最多重试五次。暂时性 code 使用从 500 毫秒到 10 秒、带 10% 抖动的有界指数退避；`INVALID_TOOL_ARGUMENTS` 使用同一有界预算，但零延迟并附加模型可见的恢复通知。normal mode 可以更改其有界预算、合格 code 与退避；always mode 先询问下游恢复，然后无尝试上限地重试暂时性模型请求失败，只在成功、取消或插件释放时停止。always mode 中模型可纠正的反馈最多允许三次纠正重试，之后轮次以最后一条安全诊断失败。
 
 ### 你可以观察到什么
 
@@ -55,7 +55,7 @@ kind: "package-reference"
 
 ### 失败与恢复
 
-在任何最终适配器被选中之前发生的失败没有提供方策略，原样委派下游。normal mode 中，不在合格集合内的失败 code 或已耗尽的预算会委派；always mode 中，超上限的提供方延迟使用配置的本地退避，因此策略不会因该指令终止。暂时性重试事件、延迟、提供方错误与失败的部分输出仍对模型不可见。对于 `INVALID_TOOL_ARGUMENTS`，插件先追加一条来源 kind 为 `llm-recovery` 的 `user/message`；它说明工具名、失败类别、接收长度与安全的解析器细节，声明没有工具被执行，并且绝不重复接收到的参数。重复的相同失败会升级通知。失败尝试的流仍不进入模型历史，因此不会伪造不完整的工具调用或结果。
+在任何最终适配器被选中之前发生的失败没有提供方策略，原样委派下游。normal mode 中，不在合格集合内的失败 code 或已耗尽的预算会委派；always mode 中，超上限的提供方延迟使用配置的本地退避，因此策略不会因该指令终止。暂时性重试事件、延迟、提供方错误与失败的部分输出仍对模型不可见。对于 `INVALID_TOOL_ARGUMENTS`，插件先追加一条来源 kind 为 `llm-recovery` 的 `user/message`；它说明工具名、失败类别与接收长度，声明没有工具被执行，并且绝不重复接收到的参数或解析器文本。该来源 kind 不是 `user`：核心 Chat、标题生成、继续逻辑与本地 `dsh-context` 插件把它视为 harness 上下文，正文以 `Harness recovery notice:` 开头。重复的相同失败会升级通知。失败尝试的流仍不进入模型历史，因此不会伪造不完整的工具调用或结果。
 
 -----
 
@@ -112,11 +112,11 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-暂时性重试事件、延迟、提供方错误与失败的部分输出不会对模型可见。对于 `INVALID_TOOL_ARGUMENTS`，模型会看到一条来源 kind 为 `llm-recovery` 的 `user/message`，其中说明工具、失败类别、接收长度、安全的解析器细节以及没有工具运行；接收到的参数不会被重复。重试步骤从持久表层历史重建请求，其中包含该通知和此前记录的所有工具结果；失败分片绝不进入派生消息。
+暂时性重试事件、延迟、提供方错误与失败的部分输出不会对模型可见。对于 `INVALID_TOOL_ARGUMENTS`，模型会看到一条来源 kind 为 `llm-recovery` 的 `user/message`，其中说明工具、失败类别、接收长度以及没有工具运行；接收到的参数与解析器文本都不会被重复。重试步骤从持久表层历史重建请求，其中包含该通知和此前记录的所有工具结果；失败分片绝不进入派生消息。
 
 #### Token 影响
 
-每次重试都是一次新的提供方请求，可能重复输入 token 计费。纠正恢复只在请求末尾添加有界通知。normal mode 有有界预算；always mode 在成功或取消前可能消耗无上限请求。`llm/retry` 本身不贡献任何 token。
+每次重试都是一次新的提供方请求，可能重复输入 token 计费。纠正恢复只在请求末尾添加有界通知。normal mode 有有界预算；always mode 对暂时性失败在成功或取消前可能消耗无上限请求，而纠正反馈在三次重试后停止。`llm/retry` 本身不贡献任何 token。
 
 #### KV Cache 影响
 
@@ -134,7 +134,7 @@ kind: "package-reference"
 - **有界插件预算相加**——normal mode 只统计其配置的 code 与精确提供方策略，而上下文溢出压缩（compaction）拥有独立预算。任何重叠策略都必须定义注册顺序行为。
 - **恢复策略按 waterfall 顺序组合**——always mode 先接受下游重试，再应用其回退。之后忽略取消且永不结算的策略也会阻止回退、轮次完全停稳与插件释放完成。
 - **`llm/retry` 记录调度，而非完成**——后续步骤与轮次事件才确立成功、耗尽或取消。
-- **纠正恢复消耗 normal 重试预算**——`INVALID_TOOL_ARGUMENTS` 在 normal mode 中与暂时性失败共用同一个有界 `maxRetries`，always mode 按设计仍无上限。需要对每种失败都施加有限上限的部署必须使用 normal mode。
+- **纠正恢复在两种模式下都有界**——normal mode 使用有限 `maxRetries`；always mode 将 `INVALID_TOOL_ARGUMENTS` 反馈限制为三次纠正重试，然后使轮次失败。always mode 对暂时性失败仍无上限。需要对每种失败都施加有限上限的部署必须使用 normal mode。
 
 <a id="dev-note"></a>
 ### 开发备注
