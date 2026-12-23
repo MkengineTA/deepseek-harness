@@ -399,6 +399,16 @@
     },
     {
       "doc": "docs/subsystems/llm-streaming.md",
+      "symbol": "ToolCallArgumentProblem",
+      "source": "packages/llm/llm/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/llm-streaming.md",
+      "symbol": "ToolCallArgumentFailure",
+      "source": "packages/llm/llm/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/llm-streaming.md",
       "symbol": "LlmFailure",
       "source": "packages/llm/llm/src/types.ts"
     },
