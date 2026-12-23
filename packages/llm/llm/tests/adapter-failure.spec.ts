@@ -62,7 +62,7 @@ describe('adapter failure normalization', () => {
     expect(normalizeLlmFailure(accessorBacked)).toEqual({ message: 'provider failed', code: 'UNKNOWN' })
   })
 
-  it('preserves validated tool-call failure facts and rejects malformed ones', () => {
+  it('preserves validated tool-call failure facts, drops parser text, and rejects malformed facts', () => {
     const valid = Object.assign(new Error('provider failed'), {
       failure: {
         message: 'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
@@ -72,7 +72,7 @@ describe('adapter failure normalization', () => {
           toolName: 'bash',
           problem: 'incomplete-json',
           receivedLength: 4,
-          detail: 'Unterminated string in JSON',
+          detail: 'Unterminated string near sk-secret-token-123',
         },
       },
       code: 'INVALID_TOOL_ARGUMENTS',
@@ -85,7 +85,6 @@ describe('adapter failure normalization', () => {
         toolName: 'bash',
         problem: 'incomplete-json',
         receivedLength: 4,
-        detail: 'Unterminated string in JSON',
       },
     })
 

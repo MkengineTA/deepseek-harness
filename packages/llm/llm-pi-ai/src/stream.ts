@@ -414,7 +414,6 @@ function rejectedToolArguments(
     toolName,
     problem: 'invalid-json',
     receivedLength: raw.length,
-    detail: 'The provider parser rejected the completed arguments',
   })
   return { failure, message: formatToolCallArgumentFailure(failure) }
 }

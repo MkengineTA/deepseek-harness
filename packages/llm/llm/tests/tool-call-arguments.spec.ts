@@ -29,16 +29,24 @@ describe('tool-call argument inspection', () => {
     expect(inspectToolCallArguments('read', '{}')).toEqual({ ok: true })
   })
 
-  it('formats safe details with a bounded, control-free parser message', () => {
+  it('never retains parser text that can quote received argument secrets', () => {
+    const secret = 'sk-secret-token-123'
+    for (const raw of [`{"token": ${secret}}`, `{"token":"${secret}`]) {
+      const inspection = inspectToolCallArguments('bash', raw)
+      expect(inspection).toMatchObject({
+        ok: false,
+        failure: { toolName: 'bash', receivedLength: raw.length },
+      })
+      expect(JSON.stringify(inspection)).not.toContain(secret)
+      expect(JSON.stringify(inspection)).not.toContain('Unexpected token')
+    }
     const message = formatToolCallArgumentFailure({
       toolName: 'bash',
       problem: 'invalid-json',
       receivedLength: 4,
-      detail: `bad\n${'x'.repeat(500)}`,
     })
-    expect(message).toContain('bad\\u000a')
+    expect(message).not.toContain('Unexpected token')
     expect(message).not.toContain('\n')
-    expect(message.length).toBeLessThan(300)
     expect(message).toContain('No tool was executed.')
   })
 })

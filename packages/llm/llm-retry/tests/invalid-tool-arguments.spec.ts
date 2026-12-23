@@ -106,7 +106,7 @@ it('retries invalid DeepSeek tool arguments under the default retry codes and co
   const failures = events.filter(event => event.type === 'llm/retry').map(event => event.data.failure)
   expect(failures.map(failure => failure.code)).toEqual(['INVALID_TOOL_ARGUMENTS'])
   expect(failures[0]?.message).toMatch(
-    /^Tool call "count": incomplete JSON arguments \(received 25 characters; .*\)\. No tool was executed\.$/s,
+    /^Tool call "count": incomplete JSON arguments \(received 25 characters\)\. No tool was executed\.$/s,
   )
   expect(failures[0]?.toolCall).toMatchObject({
     toolName: 'count',
@@ -153,6 +153,7 @@ it('recovers invalid tool arguments with model-visible feedback instead of an un
   expect(feedback[0]!.data.source.kind).toBe('llm-recovery')
   expect(feedback[0]!.data.content).toHaveLength(1)
   expect(feedback[0]!.data.content[0]).toHaveProperty('text', expect.stringContaining(feedbackMarker))
+  expect(feedback[0]!.data.content[0]).toHaveProperty('text', expect.stringContaining('Harness recovery notice:'))
   const retries = events.filter(event => event.type === 'llm/retry')
   expect(retries).toHaveLength(1)
   expect(retries[0]!.data).toMatchObject({ strategy: 'feedback', delayMs: 0 })

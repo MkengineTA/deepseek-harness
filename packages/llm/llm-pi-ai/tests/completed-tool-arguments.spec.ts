@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import LlmRuntime, { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { ProviderRequestId, StreamChunk } from '@deepseek-ai/dsh-llm'
 import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai'
 import * as Retry from '@deepseek-ai/dsh-llm-retry'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -75,8 +75,8 @@ function registerAdapter(ctx: Context, api: Api, baseURL: string): void {
   })))
 }
 
-async function collect(api: Api, events: WireEvent[]) {
-  const server = await mockServer([{ events }])
+async function collect(api: Api, events: WireEvent[], headers?: Record<string, string>) {
+  const server = await mockServer([{ events, ...headers === undefined ? {} : { headers } }])
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(LlmRuntime)
@@ -116,6 +116,22 @@ describe('completed tool-call arguments through the public runtime', () => {
     expect(chunks.filter(chunk => chunk.type === 'finish')).toHaveLength(1)
     expect(chunks.some(chunk => chunk.type === 'block-end' && chunk.block.type === 'tool-call')).toBe(false)
     expect(server.requests).toHaveLength(1)
+  })
+
+  it('preserves the provider request id on rejected completed arguments', async () => {
+    const raw = '{"value":"unfinished'
+    const { assembler } = await collect('openai-completions', completionsEvents(raw), {
+      'x-request-id': 'req-malformed',
+    })
+    expect(assembler.finish).toMatchObject({
+      kind: 'error',
+      failure: {
+        code: 'INVALID_TOOL_ARGUMENTS',
+        requestId: brandString<ProviderRequestId>('req-malformed'),
+        providerStopReason: 'toolUse',
+        toolCall: { toolName: 'count', problem: 'incomplete-json', receivedLength: raw.length },
+      },
+    })
   })
 
   it.each(['null', '[]', '42'])('rejects non-object completed arguments %s', async (raw) => {
