@@ -238,7 +238,26 @@ type StreamChunk =
 
 ## `LlmFailure`
 
-每个抛出的失败或最终适配器的带内失败都会规范化为一种可序列化、提供方无关的 payload。`providerRetryAfterMs` 是经校验、由提供方请求的正数延迟，而不是重试决策；`ProviderRequestId` 和 `ProviderTraceId` 是用于诊断的不透明品牌字符串，一个响应可以只带其中一个、两个都带或都不带。失败的响应把它们记在 `LlmFailure.requestId` 和 `LlmFailure.traceId`；成功的响应把它们记在 `finish` 流块的 `requestId` 和 `traceId`，两者都随该次尝试的流写入 Session 日志。
+每个抛出的失败或最终适配器的带内失败都会规范化为一种可序列化、提供方无关的 payload。`providerRetryAfterMs` 是经校验、由提供方请求的正数延迟，而不是重试决策；`ProviderRequestId` 和 `ProviderTraceId` 是用于诊断的不透明品牌字符串，一个响应可以只带其中一个、两个都带或都不带。失败的响应把它们记在 `LlmFailure.requestId` 和 `LlmFailure.traceId`；成功的响应把它们记在 `finish` 流块的 `requestId` 和 `traceId`，两者都随该次尝试的流写入 Session 日志。在派发前被拒绝的已完成工具调用携带 `toolCall` 事实与提供方终态原因，而不是其原始参数文本。
+
+```ts type-equiv
+/** Why completed tool-call arguments could not be executed. */
+type ToolCallArgumentProblem = 'incomplete-json' | 'invalid-json' | 'not-object'
+```
+
+```ts type-equiv
+/** Provider-neutral facts about one completed tool call rejected before dispatch. */
+interface ToolCallArgumentFailure {
+  /** Tool name from the completed call. */
+  readonly toolName: string
+  /** Classification of the received argument text. */
+  readonly problem: ToolCallArgumentProblem
+  /** Number of UTF-16 code units received. */
+  readonly receivedLength: number
+  /** Parser diagnostic without the received argument text. */
+  readonly detail?: string
+}
+```
 
 ```ts type-equiv
 /** Serializable provider or transport failure facts; policy decides whether they are retryable. */
@@ -262,6 +281,17 @@ interface LlmFailure {
    * selected occurrences in an `image/offload` event and retries the step.
    */
   readonly offloadImages?: number
+  /**
+   * Facts about a completed tool call whose arguments were rejected before any
+   * tool ran. Present with code `INVALID_TOOL_ARGUMENTS` when the adapter can
+   * classify the received argument text.
+   */
+  readonly toolCall?: ToolCallArgumentFailure
+  /**
+   * Provider-reported terminal reason when the failure occurred after a
+   * completed provider response.
+   */
+  readonly providerStopReason?: string
 }
 ```
 

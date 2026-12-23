@@ -1,4 +1,5 @@
 import type { LlmFailure } from '@deepseek-ai/dsh-llm/types'
+import type { SessionSeq } from '@deepseek-ai/dsh-session/types'
 import type { RetryId } from './brand.ts'
 
 export type { RetryId }
@@ -24,6 +25,12 @@ export type LlmRetryEventData =
     retry: number
     maxRetries: number
     delayMs: number
+    /** Recovery strategy selected for this failed attempt; absent in legacy records. */
+    strategy?: 'backoff' | 'feedback'
+    /** Consecutive retries with the same provider-neutral failure signature, including this one. */
+    repeat?: number
+    /** Durable user-message seq carrying model-visible recovery feedback. */
+    feedbackSeq?: SessionSeq
     failure: LlmFailure
   }
 
@@ -36,6 +43,12 @@ export type LlmRetryEventData =
     policyKey: string
     retry: number
     delayMs: number
+    /** Recovery strategy selected for this failed attempt; absent in legacy records. */
+    strategy?: 'backoff' | 'feedback'
+    /** Consecutive retries with the same provider-neutral failure signature, including this one. */
+    repeat?: number
+    /** Durable user-message seq carrying model-visible recovery feedback. */
+    feedbackSeq?: SessionSeq
     failure: LlmFailure
   }
 

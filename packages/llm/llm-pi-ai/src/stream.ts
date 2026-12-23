@@ -9,8 +9,26 @@
  */
 
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { CONTEXT_WINDOW_EXCEEDED_CODE, EMPTY_RESPONSE_CODE, isContextWindowExceededError, isQuotaExceededError, LlmError, QUOTA_EXCEEDED_CODE } from '@deepseek-ai/dsh-llm'
-import type { BuiltinLlmFailureCode, FinishReason, LlmFailure, ProviderRequestId, StreamChunk, TokenUsage, ToolCallId } from '@deepseek-ai/dsh-llm'
+import {
+  CONTEXT_WINDOW_EXCEEDED_CODE,
+  EMPTY_RESPONSE_CODE,
+  formatToolCallArgumentFailure,
+  inspectToolCallArguments,
+  isContextWindowExceededError,
+  isQuotaExceededError,
+  LlmError,
+  QUOTA_EXCEEDED_CODE,
+} from '@deepseek-ai/dsh-llm'
+import type {
+  BuiltinLlmFailureCode,
+  FinishReason,
+  LlmFailure,
+  ProviderRequestId,
+  StreamChunk,
+  TokenUsage,
+  ToolCallArgumentFailure,
+  ToolCallId,
+} from '@deepseek-ai/dsh-llm'
 import { isContextOverflow } from '@earendil-works/pi-ai/utils/overflow'
 import type { AssistantMessage, AssistantMessageEvent, ProviderResponse, Usage as PiUsage } from '@earendil-works/pi-ai'
 import { toPiReplayState } from './replay.ts'
@@ -245,8 +263,10 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number,
  *   call when the stream ends in an error; see {@link mapStopReason}.
  * @returns the harness chunks, ending with `usage` then `finish`; throws
  *   `LlmError` (`STREAM_CLOSED`) if the source ends without a terminal event, or
- *   `INVALID_TOOL_ARGUMENTS` when completed tool arguments are invalid. Length-limited
- *   output retains its terminal reason so the assembler can discard incomplete calls.
+ *   `INVALID_TOOL_ARGUMENTS` when completed tool arguments are invalid and the
+ *   provider did not end in a length or provider-failure stop. Those terminal
+ *   reasons stay authoritative, and length-limited output retains its terminal
+ *   reason so the assembler can discard incomplete calls.
  */
 export async function* toStreamChunks(
   events: AsyncIterable<AssistantMessageEvent>,
@@ -259,7 +279,8 @@ export async function* toStreamChunks(
   // pi-ai contentIndex ↔ our block index map 1:1 (both count blocks from 0
   // in stream order), but we track ids per index for tool calls.
   const toolIds = new Map<number, { id: string; name: string }>()
-  let argumentsError: string | undefined
+  const toolArguments = new Map<number, string>()
+  let argumentsFailure: { failure: ToolCallArgumentFailure; message: string } | undefined
 
   for await (const event of events) {
     switch (event.type) {
@@ -289,11 +310,13 @@ export async function* toStreamChunks(
         const id = partial?.type === 'toolCall' ? partial.id : ''
         const name = partial?.type === 'toolCall' ? partial.name : ''
         toolIds.set(event.contentIndex, { id, name })
+        toolArguments.set(event.contentIndex, '')
         yield { type: 'block-start', index: event.contentIndex, blockType: 'tool-call' }
         break
       }
       case 'toolcall_delta': {
         const known = toolIds.get(event.contentIndex)
+        toolArguments.set(event.contentIndex, (toolArguments.get(event.contentIndex) ?? '') + event.delta)
         yield {
           type: 'tool-call-delta',
           index: event.contentIndex,
@@ -305,9 +328,17 @@ export async function* toStreamChunks(
       }
       case 'toolcall_end':
         if (event.toolCall.argumentsError !== undefined) {
-          argumentsError ??= `Tool call "${event.toolCall.name}": ${event.toolCall.argumentsError}`
+          argumentsFailure ??= rejectedToolArguments(
+            event.toolCall.name,
+            finalArgumentText(
+              toolArguments.get(event.contentIndex) ?? '',
+              event.toolCall.argumentsError,
+            ),
+          )
+          toolArguments.delete(event.contentIndex)
           break
         }
+        toolArguments.delete(event.contentIndex)
         yield {
           type: 'block-end',
           index: event.contentIndex,
@@ -323,8 +354,14 @@ export async function* toStreamChunks(
         break
       case 'done':
         yield { type: 'usage', usage: mapUsage(event.message.usage) }
-        if (argumentsError !== undefined && event.message.stopReason !== 'length') {
-          throw new LlmError(argumentsError, 'INVALID_TOOL_ARGUMENTS')
+        if (argumentsFailure !== undefined && !PROVIDER_TERMINAL_FAILURES.has(event.message.stopReason)) {
+          throw LlmError.fromFailure({
+            message: argumentsFailure.message,
+            code: 'INVALID_TOOL_ARGUMENTS',
+            toolCall: argumentsFailure.failure,
+            providerStopReason: event.message.stopReason,
+            ...responseFacts('', lastResponse?.()),
+          })
         }
         yield {
           type: 'finish',
@@ -351,4 +388,50 @@ export async function* toStreamChunks(
     }
   }
   throw new LlmError('pi-ai event stream ended without done/error', 'STREAM_CLOSED')
+}
+
+/**
+ * Stop reasons whose provider-level meaning must survive alongside rejected
+ * tool arguments instead of being replaced by `INVALID_TOOL_ARGUMENTS`.
+ */
+const PROVIDER_TERMINAL_FAILURES: ReadonlySet<string> = new Set([
+  'length', 'error', 'aborted', 'pending', 'deferred',
+])
+
+/**
+ * Build a safe failure for a completed tool call that pi-ai rejected.
+ * @param toolName - tool name from the completed call.
+ * @param raw - exact argument text accumulated from the stream.
+ * @returns structured failure facts and a diagnostic without the received arguments.
+ */
+function rejectedToolArguments(
+  toolName: string,
+  raw: string,
+): { failure: ToolCallArgumentFailure; message: string } {
+  const inspection = inspectToolCallArguments(toolName, raw)
+  if (!inspection.ok) return { failure: inspection.failure, message: inspection.message }
+  const failure: ToolCallArgumentFailure = Object.freeze({
+    toolName,
+    problem: 'invalid-json',
+    receivedLength: raw.length,
+    detail: 'The provider parser rejected the completed arguments',
+  })
+  return { failure, message: formatToolCallArgumentFailure(failure) }
+}
+
+const RECEIVED_ARGUMENTS_MARKER = '\n\nReceived arguments:\n'
+
+/**
+ * Recover the exact completed argument text pi-ai rejected. Some providers
+ * replace streamed deltas with an authoritative final value, so the parser's
+ * own recorded text wins over the accumulated deltas when present.
+ * @param accumulated - argument deltas observed in the stream.
+ * @param argumentsError - pi-ai's rejection text, which records the final text.
+ * @returns the exact rejected argument text.
+ */
+function finalArgumentText(accumulated: string, argumentsError: string): string {
+  const marker = argumentsError.indexOf(RECEIVED_ARGUMENTS_MARKER)
+  return marker === -1
+    ? accumulated
+    : argumentsError.slice(marker + RECEIVED_ARGUMENTS_MARKER.length)
 }

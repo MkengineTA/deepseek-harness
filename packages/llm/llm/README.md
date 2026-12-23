@@ -129,6 +129,7 @@ The service is built on one separation: **the logical contract is provider-neutr
 | [`src/error.ts`](src/error.ts) | `HarnessError`/`LlmError` taxonomy and provider-neutral failure codes |
 | [`src/content.ts`](src/content.ts) | File and image handle text and request-history projections |
 | [`src/adapter-failure.ts`](src/adapter-failure.ts) | Failure normalization into terminal finish chunks |
+| [`src/tool-call-arguments.ts`](src/tool-call-arguments.ts) | Completed tool-call argument classification and safe diagnostics |
 
 ### Main flow
 
