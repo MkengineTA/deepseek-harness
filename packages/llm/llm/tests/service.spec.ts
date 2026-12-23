@@ -532,6 +532,47 @@ describe('LlmRuntime', () => {
     })
   })
 
+  it('preserves tool-call argument facts in the terminal failure', async () => {
+    const failure = new LlmError(
+      'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
+      'INVALID_TOOL_ARGUMENTS',
+      {
+        toolCall: {
+          toolName: 'bash',
+          problem: 'incomplete-json',
+          receivedLength: 4,
+        },
+        providerStopReason: 'toolUse',
+      },
+    )
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    ctx.llm.registerAdapter(['test'], new ThrowingAdapter(failure))
+
+    const chunks = await collect(ctx.llm.stream({
+      provider: 'test',
+      model: 'test',
+      messages: [],
+    }))
+
+    expect(chunks.at(-1)).toEqual({
+      type: 'finish',
+      reason: {
+        kind: 'error',
+        failure: {
+          message: 'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
+          code: 'INVALID_TOOL_ARGUMENTS',
+          toolCall: {
+            toolName: 'bash',
+            problem: 'incomplete-json',
+            receivedLength: 4,
+          },
+          providerStopReason: 'toolUse',
+        },
+      },
+    })
+  })
+
   it('normalizes arbitrary adapter rejections without throwing them downstream', async () => {
     const adapter = new class extends LlmAdapter {
       stream(_options: GenerateOptions): AsyncIterable<StreamChunk> {

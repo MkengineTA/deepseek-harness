@@ -10657,7 +10657,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LlmFailure',
-    declaration: 'export interface LlmFailure {\n    readonly message: string;\n    readonly code: string;\n    readonly status?: number;\n    readonly providerRetryAfterMs?: number;\n    readonly requestId?: ProviderRequestId;\n    readonly traceId?: ProviderTraceId;\n    readonly offloadImages?: number;\n}',
+    declaration: 'export interface LlmFailure {\n    readonly message: string;\n    readonly code: string;\n    readonly status?: number;\n    readonly providerRetryAfterMs?: number;\n    readonly requestId?: ProviderRequestId;\n    readonly traceId?: ProviderTraceId;\n    readonly offloadImages?: number;\n    readonly toolCall?: ToolCallArgumentFailure;\n    readonly providerStopReason?: string;\n}',
   },
   {
     name: 'LlmImageRequestPrice',
@@ -13926,6 +13926,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ToolBatchResult',
     declaration: 'export interface ToolBatchResult {\n    readonly results: readonly ToolCallResult[];\n    readonly additionalContexts: readonly UserMessage[];\n    readonly concluded: boolean;\n}',
+  },
+  {
+    name: 'ToolCallArgumentFailure',
+    declaration: 'export interface ToolCallArgumentFailure {\n    readonly toolName: string;\n    readonly problem: ToolCallArgumentProblem;\n    readonly receivedLength: number;\n}',
+  },
+  {
+    name: 'ToolCallArgumentProblem',
+    declaration: 'export type ToolCallArgumentProblem = \'incomplete-json\' | \'invalid-json\' | \'not-object\';',
   },
   {
     name: 'ToolCallBlock',

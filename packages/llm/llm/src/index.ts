@@ -26,6 +26,7 @@ import type {
   SystemPromptUpdate,
   ToolSchema,
   ToolUpdate,
+  ToolCallArgumentFailure,
 } from './types.ts'
 import { freezeMessage } from './message.ts'
 import { resolveRetryPolicy } from './retry-policy.ts'
@@ -54,6 +55,11 @@ export {
   createSystemMessage, createToolResultMessage, createUserMessage, freezeMessage,
 } from './message.ts'
 export * from './retry-policy.ts'
+export {
+  formatToolCallArgumentFailure,
+  inspectToolCallArguments,
+} from './tool-call-arguments.ts'
+export type { ToolCallArgumentInspection } from './tool-call-arguments.ts'
 export { BlockAssembler } from './assembler.ts'
 export { callConfigEquals, isAgentLoopRequest, markAgentLoopRequest } from './call-config.ts'
 export type { ConfigureCall, LlmCallConfig, LlmCallConfigAdapterDefaults, LlmCallControls } from './call-config.ts'
@@ -93,6 +99,10 @@ export interface LlmErrorOptions extends ErrorOptions {
   traceId?: ProviderTraceId
   /** Positive count of additional oldest retained image occurrences to offload; only with `IMAGE_OFFLOAD_REQUIRED`. */
   offloadImages?: number
+  /** Structured facts about rejected completed tool arguments; only with `INVALID_TOOL_ARGUMENTS`. */
+  toolCall?: ToolCallArgumentFailure
+  /** Provider-reported terminal reason when the failure occurred after a completed response. */
+  providerStopReason?: string
 }
 
 /**
@@ -140,6 +150,8 @@ export class LlmError extends HarnessError {
       ...options?.requestId === undefined ? {} : { requestId: options.requestId },
       ...options?.traceId === undefined ? {} : { traceId: options.traceId },
       ...options?.offloadImages === undefined ? {} : { offloadImages: options.offloadImages },
+      ...options?.toolCall === undefined ? {} : { toolCall: options.toolCall },
+      ...options?.providerStopReason === undefined ? {} : { providerStopReason: options.providerStopReason },
     })
   }
 

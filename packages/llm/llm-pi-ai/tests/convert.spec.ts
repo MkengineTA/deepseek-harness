@@ -825,6 +825,30 @@ describe('toStreamChunks', () => {
     expect(chunks[1]).toEqual({ type: 'tool-call-delta', index: 0, id: '', argumentsDelta: '{}' })
   })
 
+  it('keeps a provider failure finish when malformed tool arguments accompany it', async () => {
+    const malformed = {
+      type: 'toolCall' as const,
+      id: 'call-1',
+      name: 'f',
+      arguments: {},
+      argumentsError: 'Unterminated string in JSON\n\nReceived arguments:\n{"a"',
+    }
+    const partial = assistant({ content: [malformed] })
+    const message = assistant({ content: [malformed], stopReason: 'deferred' })
+    const chunks = await collect(toStreamChunks(feed(
+      { type: 'toolcall_start', contentIndex: 0, partial },
+      { type: 'toolcall_delta', contentIndex: 0, delta: '{"a"', partial },
+      { type: 'toolcall_end', contentIndex: 0, toolCall: malformed, partial },
+      { type: 'done', reason: 'deferred', message },
+    )))
+    const finish = chunks.find(chunk => chunk.type === 'finish')
+    expect(finish).toMatchObject({
+      type: 'finish',
+      reason: { kind: 'error', failure: { code: 'PI_AI_ERROR' } },
+    })
+    expect(finish).not.toMatchObject({ reason: { failure: { code: 'INVALID_TOOL_ARGUMENTS' } } })
+  })
+
   it('maps error events to error finish chunks (in-stream error style)', async () => {
     const error = assistant({ stopReason: 'error', errorMessage: 'boom', usage: usage(1, 0) })
     const chunks = await collect(toStreamChunks(feed(

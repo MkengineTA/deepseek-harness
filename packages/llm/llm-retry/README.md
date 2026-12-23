@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Mount `@deepseek-ai/dsh-llm-retry` to retry failed model requests at durable agent-step boundaries. Provider `retryPolicy` settings choose bounded normal-mode retries or unlimited always-mode retries; scheduled attempts reach the session log before backoff, and cancellation leaves consistent history. Retries re-run the failed step in the same open turn, while direct `ctx.llm.stream()` calls remain single-attempt. Each retry is another billed provider request, and always mode continues until success, cancellation, or disposal.
+Mount `@deepseek-ai/dsh-llm-retry` to retry failed model requests at durable agent-step boundaries. Provider `retryPolicy` settings choose bounded normal-mode retries or unlimited always-mode retries; scheduled attempts reach the session log before backoff, and cancellation leaves consistent history. Transient failures retry with backoff. Completed tool-call arguments rejected before dispatch retry with model-visible corrective feedback, so the model can change its approach while prior tool results stay in history. Retries re-run the failed step in the same open turn; direct `ctx.llm.stream()` calls remain single-attempt. Each retry is billed; always mode is unbounded for transient failures, while corrective feedback is capped at three retries.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ Mount `@deepseek-ai/dsh-llm-retry` to retry failed model requests at durable age
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin when agent runs should recover from transient model-request failures — rate limits, server errors, timeouts, transport errors — instead of ending the turn. It is the executor: the retry policy itself lives on each provider adapter's configuration, and this package has no configuration of its own.
+Mount this plugin when agent runs should recover from transient model-request failures — rate limits, server errors, timeouts, transport errors — or from completed tool calls whose arguments were rejected before any tool ran. It is the executor: the retry policy itself lives on each provider adapter's configuration, and this package has no configuration of its own.
 
 ### When to choose it
 
@@ -47,15 +47,15 @@ Choose it when a composition runs the agent loop and wants durable request recov
 - name: '@deepseek-ai/dsh-llm-retry'
 ```
 
-Omission of `retryPolicy` uses normal mode: five retries for `EMPTY_RESPONSE`, `INVALID_TOOL_ARGUMENTS`, `RATE_LIMIT`, `SERVER`, `TIMEOUT`, and `TRANSPORT`, with bounded exponential backoff from 500 ms to 10 seconds and 10 percent jitter. Normal mode can change its finite budget, eligible codes, and backoff; always mode asks downstream recovery first, then retries every model-request failure without an attempt limit, stopping only on success, cancellation, or plugin disposal.
+Omission of `retryPolicy` uses normal mode: five retries for `EMPTY_RESPONSE`, `INVALID_TOOL_ARGUMENTS`, `RATE_LIMIT`, `SERVER`, `TIMEOUT`, and `TRANSPORT`. Transient codes use bounded exponential backoff from 500 ms to 10 seconds with 10 percent jitter; `INVALID_TOOL_ARGUMENTS` uses the same finite budget with zero delay and a model-visible recovery notice. Normal mode can change its finite budget, eligible codes, and backoff; always mode asks downstream recovery first, then retries transient model-request failures without an attempt limit, stopping only on success, cancellation, or plugin disposal. Model-correctable feedback in always mode is capped at three corrective retries, after which the turn fails with the last safe diagnostic.
 
 ### What you can observe
 
-Each scheduled retry is durable before its wait: the plugin appends a non-surface `llm/retry` event carrying the retry id, provider, mode, policy key, failure, and scheduled delay, then a `llm/retry-started` event immediately before the retry begins. A valid `Retry-After` from the provider replaces local backoff when it fits the policy bounds. When the wait completes, the loop re-runs the failed step inside the same open turn over the same durable history, so the retried request is reconstructable from the session log exactly like the original. Cancellation or plugin disposal aborts active backoff, drains active delegated recovery, and makes a callback captured before disposal fail closed.
+Each scheduled retry is durable before its wait: the plugin appends a non-surface `llm/retry` event carrying the retry id, provider, mode, policy key, failure, scheduled delay, selected strategy, consecutive-failure count, and — for corrective recovery — the durable `user/message` sequence that carries the model-visible notice, then a `llm/retry-started` event immediately before the retry begins. A valid `Retry-After` from the provider replaces local backoff when it fits the policy bounds; corrective recovery ignores it and retries immediately. When the wait completes, the loop re-runs the failed step inside the same open turn over the same durable history, so the retried request is reconstructable from the session log exactly like the original. Cancellation or plugin disposal aborts active backoff, drains active delegated recovery, and makes a callback captured before disposal fail closed.
 
 ### Failures and recovery
 
-A failure before any final adapter is selected has no provider policy and delegates downstream unchanged. In normal mode, a failure code outside the eligible set, or an exhausted budget, delegates; in always mode, an over-cap provider delay uses the configured local backoff so the policy cannot terminate on that instruction. Nothing here is model-visible: no retry event, delay, provider error, or failed partial output reaches the model or derived messages.
+A failure before any final adapter is selected has no provider policy and delegates downstream unchanged. In normal mode, a failure code outside the eligible set, or an exhausted budget, delegates; in always mode, an over-cap provider delay uses the configured local backoff so the policy cannot terminate on that instruction. Transient retry events, delays, provider errors, and failed partial output remain invisible to the model. For `INVALID_TOOL_ARGUMENTS`, the plugin first appends one `user/message` with source kind `llm-recovery`; it names the tool, failure class, and received length, states that no tool was executed, and never repeats the received arguments or parser text. The source kind is not `user`: core Chat, title generation, continuation, and the local `dsh-context` plugin treat it as harness context, and the text begins with `Harness recovery notice:`. Repeated identical failures escalate the notice. The failed attempt's stream remains outside model history, so no incomplete tool call or result is fabricated.
 
 -----
 
@@ -75,7 +75,7 @@ The executor is built on one rule: **durable before wait, open-step boundaries.*
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | The function plugin: waterfall listener, policy lookup, backoff, durable event appends |
+| [`src/index.ts`](src/index.ts) | The function plugin: waterfall listener, policy lookup, strategy selection, recovery notice, backoff, durable event appends |
 | [`src/types.ts`](src/types.ts) | Browser-safe `llm/retry` and `llm/retry-started` event payload types |
 | [`src/brand.ts`](src/brand.ts) | The `RetryId` brand shared by the event payloads |
 
@@ -83,7 +83,7 @@ The executor is built on one rule: **durable before wait, open-step boundaries.*
 
 The recovery listener is installed before awaiting projection registration. Failures arriving during activation wait for the reader before applying the provider policy. Registration failure propagates to the agent; cancellation or plugin disposal while waiting prevents retry records and further attempts.
 
-A failed step arrives on the waterfall with its provider and resolved policy. Always mode settles downstream recovery first and honors a downstream `retry` decision; normal mode first checks that the failure code is eligible and the budget is not exhausted. The plugin computes the delay — provider `Retry-After` when valid and within bounds, otherwise local bounded exponential backoff with symmetric jitter — appends the `llm/retry` event, waits on a cancellable timer, appends `llm/retry-started`, and returns `{ kind: 'retry' }`. The loop then re-runs the failed step inside the same open turn over the same durable history.
+A failed step arrives on the waterfall with its provider and resolved policy. Always mode settles downstream recovery first and honors a downstream `retry` decision; normal mode first checks that the failure code is eligible and the budget is not exhausted. `INVALID_TOOL_ARGUMENTS` selects corrective recovery: the plugin appends the model-visible `llm-recovery` message before the durable retry record, uses zero delay, and counts consecutive failures with the same provider-neutral signature. Every other eligible code selects backoff recovery: provider `Retry-After` when valid and within bounds, otherwise local bounded exponential backoff with symmetric jitter. The plugin appends the `llm/retry` event, waits on a cancellable timer when the delay is positive, appends `llm/retry-started`, and returns `{ kind: 'retry' }`. The loop then re-runs the failed step inside the same open turn over the same durable history, including any already-recorded tool results and the new recovery notice.
 
 ### Waterfall composition
 
@@ -112,15 +112,15 @@ Read these pages when the package-level contract is not enough. They move from t
 
 #### What the model sees
 
-No retry event, delay, provider error, or failed partial output is model-visible. The retried step reconstructs the same explicit provider/model request from durable surface history unless a downstream recovery policy deliberately changes that surface; failed chunks never enter derived messages.
+Transient retry events, delays, provider errors, and failed partial output are not model-visible. For `INVALID_TOOL_ARGUMENTS`, the model sees one `user/message` with source kind `llm-recovery` that reports the tool, failure class, received length, and that no tool ran; neither the received arguments nor parser text are repeated. The retried step reconstructs the request from durable surface history, including that notice and every previously recorded tool result; failed chunks never enter derived messages.
 
 #### Token effect
 
-Each retry is a new provider request and may repeat input-token billing. Normal mode has a finite budget; always mode can consume unbounded requests until success or cancellation. `llm/retry` itself contributes no tokens.
+Each retry is a new provider request and may repeat input-token billing. Corrective recovery adds only the bounded notice to the request. Normal mode has a finite budget; always mode can consume unbounded requests for transient failures until success or cancellation, while corrective feedback stops after three retries. `llm/retry` itself contributes no tokens.
 
 #### KV Cache effect
 
-The reconstructed request preserves the prior prefix and is eligible for provider cache reuse under that provider's rules. The non-surface retry event does not change cache identity.
+The reconstructed request preserves the prior prefix and is eligible for provider cache reuse under that provider's rules. The non-surface retry event does not change cache identity; corrective recovery appends only the notice at the end of the request.
 
 ## Known Limitations and Deferred Work
 
@@ -134,6 +134,7 @@ These limits define where the executor stops and future work begins. They are cu
 - **Finite plugin budgets add** — normal mode counts only its configured codes and exact provider policy, while context-overflow compaction owns a separate budget. Any overlapping policy must define registration-order behavior.
 - **Recovery policies compose by waterfall order** — always mode accepts a downstream retry before applying its fallback. A later policy that ignores cancellation and never settles also prevents fallback, turn quiescence, and plugin disposal from completing.
 - **`llm/retry` records scheduling, not completion** — later step and turn events establish success, exhaustion, or cancellation.
+- **Corrective recovery is bounded in both modes** — normal mode uses its finite `maxRetries`; always mode caps `INVALID_TOOL_ARGUMENTS` feedback at three corrective retries and then fails the turn. Always mode remains unbounded for transient failures. A deployment that requires a finite bound for every failure must use normal mode.
 
 <a id="dev-note"></a>
 ### Dev Note
