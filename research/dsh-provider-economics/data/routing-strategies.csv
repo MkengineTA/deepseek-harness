@@ -1,0 +1,28 @@
+strategy,provider,total_cost_usd,delta_vs_cloudflare_usd,provider_switches,avoided_stall_s,fallback_sessions,fallback_requests,notes
+cloudflare_only,Cloudflare,50.7318,0.0,0,0.0,0,0,Observed reference; no fallback.
+per_request_fallback,Morph,54.0192,3.2873,360,1926.0,19,180,Each 429 step uses the fallback with a cold cache; the next request returns to Cloudflare.
+per_request_fallback,Pareto,54.9441,4.2123,360,1926.0,19,180,Each 429 step uses the fallback with a cold cache; the next request returns to Cloudflare.
+per_request_fallback,Parasail,56.8548,6.1229,360,1926.0,19,180,Each 429 step uses the fallback with a cold cache; the next request returns to Cloudflare.
+per_request_fallback,DeepInfra,59.0235,8.2917,360,1926.0,19,180,Each 429 step uses the fallback with a cold cache; the next request returns to Cloudflare.
+per_request_fallback,Relace,59.2312,8.4993,360,1926.0,19,180,Each 429 step uses the fallback with a cold cache; the next request returns to Cloudflare.
+session_persistent_failover,Morph,37.8666,-12.8652,19,1926.0,19,6344,First 429 in a session switches that session to the fallback; subsequent requests stay there.
+session_persistent_failover,Pareto,35.6272,-15.1046,19,1926.0,19,6344,First 429 in a session switches that session to the fallback; subsequent requests stay there.
+session_persistent_failover,Parasail,38.8192,-11.9127,19,1926.0,19,6344,First 429 in a session switches that session to the fallback; subsequent requests stay there.
+session_persistent_failover,DeepInfra,44.8407,-5.8912,19,1926.0,19,6344,First 429 in a session switches that session to the fallback; subsequent requests stay there.
+session_persistent_failover,Relace,42.7893,-7.9426,19,1926.0,19,6344,First 429 in a session switches that session to the fallback; subsequent requests stay there.
+all_sessions_provider,Morph,24.5249,-26.2069,0,1926.0,60,15312,Lower-bound scenario; assumes the provider is available for every request.
+all_sessions_provider,Pareto,19.1885,-31.5433,0,1926.0,60,15312,Lower-bound scenario; assumes the provider is available for every request.
+all_sessions_provider,Parasail,26.2139,-24.518,0,1926.0,60,15312,Lower-bound scenario; assumes the provider is available for every request.
+all_sessions_provider,DeepInfra,39.2255,-11.5064,0,1926.0,60,15312,Lower-bound scenario; assumes the provider is available for every request.
+all_sessions_provider,Relace,34.9518,-15.78,0,1926.0,60,15312,Lower-bound scenario; assumes the provider is available for every request.
+automatic_allowlist_lower_bound,Pareto,19.1885,-31.5433,0,1926.0,60,15312,All sessions on the cheapest qualified provider; optimistic bound.
+automatic_allowlist_upper_bound,Morph,37.8666,-12.8652,19,1926.0,19,6344,Cloudflare first with session-persistent fallback; conservative bound.
+concurrency_spillover_ge_2,Morph,28.1845,-22.5474,0,1547.6,46,12284,Sessions starting while at least N sessions were active in the previous 5 minutes use the fallback.
+concurrency_spillover_ge_3,Morph,38.3763,-12.3556,0,491.7,32,6391,Sessions starting while at least N sessions were active in the previous 5 minutes use the fallback.
+concurrency_spillover_ge_4,Morph,48.1068,-2.6251,0,155.7,19,2103,Sessions starting while at least N sessions were active in the previous 5 minutes use the fallback.
+concurrency_spillover_ge_5,Morph,48.9964,-1.7354,0,133.8,9,1338,Sessions starting while at least N sessions were active in the previous 5 minutes use the fallback.
+time_spillover_17_19,Morph,43.7245,-7.0074,0,542.7,17,4025,Sessions starting in the Berlin-time window use the fallback for their whole lifetime.
+time_spillover_18_19,Morph,46.4202,-4.3117,0,303.2,9,3124,Sessions starting in the Berlin-time window use the fallback for their whole lifetime.
+time_spillover_17_23,Morph,33.5043,-17.2276,0,1750.6,46,10146,Sessions starting in the Berlin-time window use the fallback for their whole lifetime.
+time_spillover_15_23,Morph,29.6572,-21.0746,0,1799.1,53,12748,Sessions starting in the Berlin-time window use the fallback for their whole lifetime.
+time_spillover_22_24,Morph,41.7629,-8.969,0,332.8,9,4248,Sessions starting in the Berlin-time window use the fallback for their whole lifetime.

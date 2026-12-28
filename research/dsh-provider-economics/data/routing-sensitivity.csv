@@ -1,0 +1,15 @@
+strategy,provider,parameter,value,total_cost_usd,delta_vs_cloudflare_usd,avoided_stall_s
+session_persistent_failover,Morph,cache_factor,1.0,37.8666,-12.8652,1926.0
+session_persistent_failover,Morph,cache_factor,0.95,44.4233,-6.3086,1926.0
+session_persistent_failover,Morph,cache_factor,0.9,50.9799,0.2481,1926.0
+session_persistent_failover,Morph,cache_factor,0.85,57.5366,6.8047,1926.0
+session_persistent_failover,Pareto,cache_factor,1.0,35.6272,-15.1046,1926.0
+session_persistent_failover,Pareto,cache_factor,0.95,43.831,-6.9009,1926.0
+session_persistent_failover,Pareto,cache_factor,0.9,52.0347,1.3029,1926.0
+session_persistent_failover,Pareto,cache_factor,0.85,60.2385,9.5066,1926.0
+session_persistent_failover,Morph,fallback_success_probability,1.0,37.8666,-12.8652,1926.0
+session_persistent_failover,Morph,fallback_success_probability,0.99,37.9953,-12.7366,1906.7
+session_persistent_failover,Morph,fallback_success_probability,0.95,38.5099,-12.222,1829.7
+session_persistent_failover,Pareto,fallback_success_probability,1.0,35.6272,-15.1046,1926.0
+session_persistent_failover,Pareto,fallback_success_probability,0.99,35.7783,-14.9536,1906.7
+session_persistent_failover,Pareto,fallback_success_probability,0.95,36.3824,-14.3494,1829.7

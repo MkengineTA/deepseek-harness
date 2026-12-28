@@ -1,0 +1,6 @@
+composite_rank_alt,operational_rank_alt,economic_rank_alt,provider_name,tag,cost_same,cost_conservative,required_cache_hit,cache_tolerance_pp,is_abortable,moderation_required,quantization,composite_score,cost_effective,discount_dependent
+1,1,2,Morph,morph/fp8,24.478281873,24.478281873,0.8901653416590773,8.769840822322116,True,False,fp8,0.7063951887831789,True,False
+2,2,7,Relace,relace/fp8,34.845482828,34.845482828,0.9545790668919949,2.328468299030362,True,False,fp8,0.4750012817472992,True,False
+3,3,9,DeepInfra,deepinfra/fp8,39.1222840376,39.1222840376,0.9603286898497168,1.7535060032581762,True,False,fp8,0.42449098706293464,True,False
+4,4,10,Makora,makora/fp8,41.653278092,41.653278092,0.9644200882001598,1.344366168213873,True,False,fp8,0.39136336627684376,True,False
+6,5,11,Particle AI,particle-ai/us,48.901904751379995,48.901904751379995,0.9728646831798828,0.49990667024156776,True,False,fp8,0.3122835830203801,True,False

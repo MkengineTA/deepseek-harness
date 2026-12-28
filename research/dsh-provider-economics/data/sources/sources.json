@@ -1,0 +1,22 @@
+{
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "canonical_slug": "deepseek/deepseek-v4.1-flash-20261214",
+ "retrieved_at": "2026-12-28T17:45:00Z",
+ "urls": {
+  "endpoints": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints",
+  "providers": "https://openrouter.ai/api/v1/providers",
+  "all_providers": "https://openrouter.ai/api/frontend/v1/public/catalog/all-providers",
+  "model_page": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+  "model_list": "https://openrouter.ai/api/v1/models",
+  "presets": "https://openrouter.ai/api/v1/presets",
+  "prompt_caching_docs": "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+  "provider_routing_docs": "https://openrouter.ai/docs/guides/routing/provider-selection",
+  "provider_logging_docs": "https://openrouter.ai/docs/guides/privacy/provider-logging"
+ },
+ "notes": [
+  "Endpoint prices are the current effective OpenRouter prices (after any active discount).",
+  "The model-level price in the model list is the cheapest endpoint, not the price of the Cloudflare endpoint.",
+  "Latency, throughput and uptime are point-in-time values from the public model page table.",
+  "The preset snapshot is read-only and records the production routing configuration; no changes were made."
+ ]
+}

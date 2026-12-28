@@ -1,0 +1,841 @@
+scenario,provider_name,tag,cost_usd
+baseline,PrimaLabs,primalabs/mxfp4,127.07723539199999
+baseline,ModelRun,modelrun/fp4,15.402026289
+baseline,DekaLLM,dekallm,43.951086552
+baseline,Wafer,wafer/us,78.71741832200001
+baseline,Baidu,baidu,13.067056060499999
+baseline,Fireworks,fireworks/spot/flex,10.1432759625
+baseline,Morph,morph/fp8,24.478281873
+baseline,Doubleword,doubleword/fp8,25.685247578000002
+baseline,Pearl Research,pearl-research/fp4,32.493042842
+baseline,Tenstorrent,tenstorrent/fp8,53.38218787
+baseline,Pareto Inference,pareto-inference/fp8,19.130170072572
+baseline,Particle AI,particle-ai/us,48.901904751379995
+baseline,Hyperbolic,hyperbolic/fp4,22.138996864119
+baseline,Wafer,wafer/mxfp4,61.69551585799999
+baseline,SiliconFlow,siliconflow/fp8,26.134112120999998
+baseline,Together,together/spot,26.134112120999998
+baseline,StreamLake,streamlake/fp8,26.134112120999998
+baseline,Fireworks,fireworks/spot,26.134112120999998
+baseline,StepFun,stepfun/fp8,26.134112120999998
+baseline,Parasail,parasail/fp8,26.134112120999998
+baseline,Krea,krea/fp8,27.588823021000003
+baseline,Fireworks,fireworks/flex,20.286551925
+baseline,Doubleword,doubleword/fp8/us,34.1954490136
+baseline,Nex AGI,nex-agi,28.7475233331
+baseline,Sail Research,sail-research/fp4/us,21.445927148400003
+baseline,Sail Research,sail-research/fp4,21.445927148400003
+baseline,Alchemy,alchemy/fp8,31.3609345452
+baseline,Anyscale,anyscale,31.3609345452
+baseline,Fireworks,fireworks/us/spot,32.66764015125
+baseline,DeepInfra,deepinfra/fp8,39.1222840376
+baseline,Cohere,cohere/fp8,37.885702735
+baseline,Reka,reka,41.653278092
+baseline,Makora,makora/fp8,41.653278092
+baseline,Relace,relace/fp8,34.845482828
+baseline,Inceptron,inceptron/fp4,43.107988991999996
+baseline,Featherless,featherless/fp8,51.370495156000004
+baseline,Inworld,inworld/us,36.5877569694
+baseline,Ionstream,ionstream,113.715998166
+baseline,Venice,venice/fp8,62.1774771975
+baseline,River,river,41.81457939359999
+baseline,PrimeIntellect,primeintellect,41.81457939359999
+baseline,Modal,modal,43.556853534999995
+baseline,InferenceNet,inference-net/fp8/us,65.62260374399999
+baseline,InferenceNet,inference-net/fp8,65.62260374399999
+baseline,Cloudflare,cloudflare/fp8,50.731848133199996
+baseline,DigitalOcean,digitalocean,52.268224241999995
+baseline,CoreWeave,coreweave/fp8,52.268224241999995
+baseline,Fireworks,fireworks,52.268224241999995
+baseline,DeepSeek,deepseek,52.268224241999995
+baseline,Alibaba,alibaba,57.4950466662
+baseline,Doubleword,doubleword/fp8/eu,62.7218690904
+baseline,Fireworks,fireworks/us,65.3352803025
+baseline,Friendli,friendli,69.690965656
+baseline,Confidential AI,confidential-ai/fp8,62.6613922244
+baseline,Crusoe,crusoe/fp8,80.15629138093999
+baseline,Together,together,83.62915878719998
+baseline,Modal,modal/fast,87.11370706999999
+baseline,Together,together/us,104.53644848399999
+baseline,BaseTen,baseten/us,113.247819191
+baseline,BaseTen,baseten,113.247819191
+baseline,Fireworks,fireworks/ultrafast,130.670560605
+baseline,Morph,morph/fast,430.90933456
+baseline,InferenceNet,inference-net/us/fast,485.10667268299994
+baseline,InferenceNet,inference-net/fast,485.10667268299994
+baseline,BaseTen,baseten/fast,226.495638382
+baseline,Chutes,chutes/fp8,193.15530091600002
+baseline,Doubleword,doubleword/us/fast,339.22751349199996
+baseline,Doubleword,doubleword/fast,339.22751349199996
+baseline,Particle AI,particle-ai/us/fast,243.91837979599998
+baseline,Inferact vLLM,inferact-vllm/fast,770.45898359
+messages_only,PrimaLabs,primalabs/mxfp4,126.46295277999998
+messages_only,ModelRun,modelrun/fp4,14.335705645
+messages_only,DekaLLM,dekallm,42.826186619999994
+messages_only,Wafer,wafer/us,77.57163981999999
+messages_only,Baidu,baidu,11.9538876825
+messages_only,Fireworks,fireworks/spot/flex,8.979830962499998
+messages_only,Morph,morph/fp8,23.111097555
+messages_only,Doubleword,doubleword/fp8,24.16632827
+messages_only,Pearl Research,pearl-research/fp4,30.97333883
+messages_only,Tenstorrent,tenstorrent/fp8,51.691363949999996
+messages_only,Pareto Inference,pareto-inference/fp8,17.50049156718
+messages_only,Particle AI,particle-ai/us,47.1174860177
+messages_only,Hyperbolic,hyperbolic/fp4,20.253289239435002
+messages_only,Wafer,wafer/mxfp4,59.65224691
+messages_only,SiliconFlow,siliconflow/fp8,23.907775365
+messages_only,Together,together/spot,23.907775365
+messages_only,StreamLake,streamlake/fp8,23.907775365
+messages_only,Fireworks,fireworks/spot,23.907775365
+messages_only,StepFun,stepfun/fp8,23.907775365
+messages_only,Parasail,parasail/fp8,23.907775365
+messages_only,Krea,krea/fp8,25.328576164999998
+messages_only,Fireworks,fireworks/flex,17.959661924999995
+messages_only,Doubleword,doubleword/fp8/us,31.799715984
+messages_only,Nex AGI,nex-agi,26.298552901500003
+messages_only,Sail Research,sail-research/fp4/us,18.815956806
+messages_only,Sail Research,sail-research/fp4,18.815956806
+messages_only,Alchemy,alchemy/fp8,28.689330438
+messages_only,Anyscale,anyscale,28.689330438
+messages_only,Fireworks,fireworks/us/spot,29.884719206249997
+messages_only,DeepInfra,deepinfra/fp8,36.245698286
+messages_only,Cohere,cohere/fp8,34.9253389
+messages_only,Reka,reka,38.68404438
+messages_only,Makora,makora/fp8,38.68404438
+messages_only,Relace,relace/fp8,31.87703382
+messages_only,Inceptron,inceptron/fp4,40.10484518
+messages_only,Featherless,featherless/fp8,48.33265654
+messages_only,Inworld,inworld/us,33.470885511
+messages_only,Ionstream,ionstream,110.55673909000001
+messages_only,Venice,venice/fp8,58.8353236875
+messages_only,River,river,38.252440584
+messages_only,PrimeIntellect,primeintellect,38.252440584
+messages_only,Modal,modal,39.846292274999996
+messages_only,InferenceNet,inference-net/fp8/us,61.57955841999999
+messages_only,InferenceNet,inference-net/fp8,61.57955841999999
+messages_only,Cloudflare,cloudflare/fp8,46.441315338
+messages_only,DigitalOcean,digitalocean,47.81555073
+messages_only,CoreWeave,coreweave/fp8,47.81555073
+messages_only,Fireworks,fireworks,47.81555073
+messages_only,DeepSeek,deepseek,47.81555073
+messages_only,Alibaba,alibaba,52.597105803000005
+messages_only,Doubleword,doubleword/fp8/eu,57.378660876
+messages_only,Fireworks,fireworks/us,59.769438412499994
+messages_only,Friendli,friendli,63.75406764
+messages_only,Confidential AI,confidential-ai/fp8,56.341130926
+messages_only,Crusoe,crusoe/fp8,73.8614956811
+messages_only,Together,together,76.504881168
+messages_only,Modal,modal/fast,79.69258454999999
+messages_only,Together,together/us,95.63110146
+messages_only,BaseTen,baseten/us,103.60035991500001
+messages_only,BaseTen,baseten,103.60035991500001
+messages_only,Fireworks,fireworks/ultrafast,119.53887682499999
+messages_only,Morph,morph/fast,413.509299695
+messages_only,InferenceNet,inference-net/us/fast,467.63237806
+messages_only,InferenceNet,inference-net/fast,467.63237806
+messages_only,BaseTen,baseten/fast,207.20071983000003
+messages_only,Chutes,chutes/fp8,173.61115719
+messages_only,Doubleword,doubleword/us/fast,318.43738457999996
+messages_only,Doubleword,doubleword/fast,318.43738457999996
+messages_only,Particle AI,particle-ai/us/fast,223.13923674
+messages_only,Inferact vLLM,inferact-vllm/fast,743.6734123000001
+no_cache,PrimaLabs,primalabs/mxfp4,140.69282592000002
+no_cache,ModelRun,modelrun/fp4,246.867065265
+no_cache,DekaLLM,dekallm,254.99273973599998
+no_cache,Wafer,wafer/us,255.72009518599998
+no_cache,Baidu,baidu,263.2535320125
+no_cache,Fireworks,fireworks/spot/flex,265.4355983625
+no_cache,Morph,morph/fp8,317.213478225
+no_cache,Doubleword,doubleword/fp8,352.45942025
+no_cache,Pearl Research,pearl-research/fp4,352.45942025
+no_cache,Tenstorrent,tenstorrent/fp8,359.73297475
+no_cache,Pareto Inference,pareto-inference/fp8,385.4031708663
+no_cache,Particle AI,particle-ai/us,406.8557797325
+no_cache,Hyperbolic,hyperbolic/fp4,445.951483229175
+no_cache,Wafer,wafer/mxfp4,466.75933406600006
+no_cache,SiliconFlow,siliconflow/fp8,526.507064025
+no_cache,Together,together/spot,526.507064025
+no_cache,StreamLake,streamlake/fp8,526.507064025
+no_cache,Fireworks,fireworks/spot,526.507064025
+no_cache,StepFun,stepfun/fp8,526.507064025
+no_cache,Parasail,parasail/fp8,526.507064025
+no_cache,Krea,krea/fp8,527.961774925
+no_cache,Fireworks,fireworks/flex,530.871196725
+no_cache,Doubleword,doubleword/fp8/us,562.4803615
+no_cache,Nex AGI,nex-agi,579.1577704275
+no_cache,Sail Research,sail-research/fp4/us,630.06282375
+no_cache,Sail Research,sail-research/fp4,630.06282375
+no_cache,Alchemy,alchemy/fp8,631.80847683
+no_cache,Anyscale,anyscale,631.80847683
+no_cache,Fireworks,fireworks/us/spot,658.13383003125
+no_cache,DeepInfra,deepinfra/fp8,686.5436136440001
+no_cache,Cohere,cohere/fp8,701.6457409750001
+no_cache,Reka,reka,702.0094187000001
+no_cache,Makora,makora/fp8,702.0094187000001
+no_cache,Relace,relace/fp8,702.0094187000001
+no_cache,Inceptron,inceptron/fp4,703.4641296
+no_cache,Featherless,featherless/fp8,704.9188405
+no_cache,Inworld,inworld/us,737.109889635
+no_cache,Ionstream,ionstream,767.26434351
+no_cache,Venice,venice/fp8,789.7605960375
+no_cache,River,river,842.4113024400001
+no_cache,PrimeIntellect,primeintellect,842.4113024400001
+no_cache,Modal,modal,877.511773375
+no_cache,InferenceNet,inference-net/fp8/us,977.8671691200001
+no_cache,InferenceNet,inference-net/fp8,977.8671691200001
+no_cache,Cloudflare,cloudflare/fp8,1046.03151573
+no_cache,DigitalOcean,digitalocean,1053.01412805
+no_cache,CoreWeave,coreweave/fp8,1053.01412805
+no_cache,Fireworks,fireworks,1053.01412805
+no_cache,DeepSeek,deepseek,1053.01412805
+no_cache,Alibaba,alibaba,1158.315540855
+no_cache,Doubleword,doubleword/fp8/eu,1263.61695366
+no_cache,Fireworks,fireworks/us,1316.2676600625
+no_cache,Friendli,friendli,1404.0188374000002
+no_cache,Confidential AI,confidential-ai/fp8,1478.0020276100001
+no_cache,Crusoe,crusoe/fp8,1486.5787149707
+no_cache,Together,together,1684.8226048800002
+no_cache,Modal,modal/fast,1755.02354675
+no_cache,Together,together/us,2106.0282561
+no_cache,BaseTen,baseten/us,2281.5306107750002
+no_cache,BaseTen,baseten,2281.5306107750002
+no_cache,Fireworks,fireworks/ultrafast,2632.535320125
+no_cache,Morph,morph/fast,4107.118777119999
+no_cache,InferenceNet,inference-net/us/fast,4127.277138923
+no_cache,InferenceNet,inference-net/fast,4127.277138923
+no_cache,BaseTen,baseten/fast,4563.0612215500005
+no_cache,Chutes,chutes/fp8,4573.9715533
+no_cache,Doubleword,doubleword/us/fast,4914.065930899999
+no_cache,Doubleword,doubleword/fast,4914.065930899999
+no_cache,Particle AI,particle-ai/us/fast,4914.065930899999
+no_cache,Inferact vLLM,inferact-vllm/fast,6318.812123750001
+cache_factor_0.9,PrimaLabs,primalabs/mxfp4,128.43879444479998
+cache_factor_0.9,ModelRun,modelrun/fp4,38.54853018659998
+cache_factor_0.9,DekaLLM,dekallm,65.05525187039999
+cache_factor_0.9,Wafer,wafer/us,96.4176860084
+cache_factor_0.9,Baidu,baidu,38.08570365569998
+cache_factor_0.9,Fireworks,fireworks/spot/flex,35.672508202499984
+cache_factor_0.9,Morph,morph/fp8,53.75180150819998
+cache_factor_0.9,Doubleword,doubleword/fp8,58.36266484519999
+cache_factor_0.9,Pearl Research,pearl-research/fp4,64.48968058279999
+cache_factor_0.9,Tenstorrent,tenstorrent/fp8,84.01726655799999
+cache_factor_0.9,Pareto Inference,pareto-inference/fp8,55.75747015194478
+cache_factor_0.9,Particle AI,particle-ai/us,84.69729224949198
+cache_factor_0.9,Hyperbolic,hyperbolic/fp4,64.52024550062457
+cache_factor_0.9,Wafer,wafer/mxfp4,102.20189767879998
+cache_factor_0.9,SiliconFlow,siliconflow/fp8,76.17140731139996
+cache_factor_0.9,Together,together/spot,76.17140731139996
+cache_factor_0.9,StreamLake,streamlake/fp8,76.17140731139996
+cache_factor_0.9,Fireworks,fireworks/spot,76.17140731139996
+cache_factor_0.9,StepFun,stepfun/fp8,76.17140731139996
+cache_factor_0.9,Parasail,parasail/fp8,76.17140731139996
+cache_factor_0.9,Krea,krea/fp8,77.62611821139996
+cache_factor_0.9,Fireworks,fireworks/flex,71.34501640499997
+cache_factor_0.9,Doubleword,doubleword/fp8/us,87.02394026223998
+cache_factor_0.9,Nex AGI,nex-agi,83.78854804253997
+cache_factor_0.9,Sail Research,sail-research/fp4/us,82.30761680855996
+cache_factor_0.9,Sail Research,sail-research/fp4,82.30761680855996
+cache_factor_0.9,Alchemy,alchemy/fp8,91.40568877367996
+cache_factor_0.9,Anyscale,anyscale,91.40568877367996
+cache_factor_0.9,Fireworks,fireworks/us/spot,95.21425913924996
+cache_factor_0.9,DeepInfra,deepinfra/fp8,103.86441699823996
+cache_factor_0.9,Cohere,cohere/fp8,104.26170655899998
+cache_factor_0.9,Reka,reka,107.68889215279997
+cache_factor_0.9,Makora,makora/fp8,107.68889215279997
+cache_factor_0.9,Relace,relace/fp8,101.56187641519996
+cache_factor_0.9,Inceptron,inceptron/fp4,109.14360305279997
+cache_factor_0.9,Featherless,featherless/fp8,116.72532969039997
+cache_factor_0.9,Inworld,inworld/us,106.63997023595996
+cache_factor_0.9,Ionstream,ionstream,179.07083270039996
+cache_factor_0.9,Venice,venice/fp8,134.93578908149996
+cache_factor_0.9,River,river,121.87425169823993
+cache_factor_0.9,PrimeIntellect,primeintellect,121.87425169823993
+cache_factor_0.9,Modal,modal,126.95234551899995
+cache_factor_0.9,InferenceNet,inference-net/fp8/us,156.84706028159994
+cache_factor_0.9,InferenceNet,inference-net/fp8,156.84706028159994
+cache_factor_0.9,Cloudflare,cloudflare/fp8,150.26181489287993
+cache_factor_0.9,DigitalOcean,digitalocean,152.34281462279992
+cache_factor_0.9,CoreWeave,coreweave/fp8,152.34281462279992
+cache_factor_0.9,Fireworks,fireworks,152.34281462279992
+cache_factor_0.9,DeepSeek,deepseek,152.34281462279992
+cache_factor_0.9,Alibaba,alibaba,167.57709608507994
+cache_factor_0.9,Doubleword,doubleword/fp8/eu,182.8113775473599
+cache_factor_0.9,Fireworks,fireworks/us,190.42851827849992
+cache_factor_0.9,Friendli,friendli,203.12375283039992
+cache_factor_0.9,Confidential AI,confidential-ai/fp8,204.19545576295994
+cache_factor_0.9,Crusoe,crusoe/fp8,220.79853373991594
+cache_factor_0.9,Together,together,243.74850339647986
+cache_factor_0.9,Modal,modal/fast,253.9046910379999
+cache_factor_0.9,Together,together/us,304.68562924559984
+cache_factor_0.9,BaseTen,baseten/us,330.07609834939984
+cache_factor_0.9,BaseTen,baseten,330.07609834939984
+cache_factor_0.9,Fireworks,fireworks/ultrafast,380.85703655699984
+cache_factor_0.9,Morph,morph/fast,798.5302788159997
+cache_factor_0.9,InferenceNet,inference-net/us/fast,849.3237193069998
+cache_factor_0.9,InferenceNet,inference-net/fast,849.3237193069998
+cache_factor_0.9,BaseTen,baseten/fast,660.1521966987997
+cache_factor_0.9,Chutes,chutes/fp8,631.2369261543997
+cache_factor_0.9,Doubleword,doubleword/us/fast,796.7113552327997
+cache_factor_0.9,Doubleword,doubleword/fast,796.7113552327997
+cache_factor_0.9,Particle AI,particle-ai/us/fast,710.9331349063997
+cache_factor_0.9,Inferact vLLM,inferact-vllm/fast,1325.2942976059996
+cache_factor_0.8,PrimaLabs,primalabs/mxfp4,129.8003534976
+cache_factor_0.8,ModelRun,modelrun/fp4,61.695034084199975
+cache_factor_0.8,DekaLLM,dekallm,86.15941718879998
+cache_factor_0.8,Wafer,wafer/us,114.1179536948
+cache_factor_0.8,Baidu,baidu,63.104351250899974
+cache_factor_0.8,Fireworks,fireworks/spot/flex,61.201740442499975
+cache_factor_0.8,Morph,morph/fp8,83.02532114339996
+cache_factor_0.8,Doubleword,doubleword/fp8,91.04008211239997
+cache_factor_0.8,Pearl Research,pearl-research/fp4,96.48631832359996
+cache_factor_0.8,Tenstorrent,tenstorrent/fp8,114.65234524599998
+cache_factor_0.8,Pareto Inference,pareto-inference/fp8,92.38477023131755
+cache_factor_0.8,Particle AI,particle-ai/us,120.49267974760397
+cache_factor_0.8,Hyperbolic,hyperbolic/fp4,106.90149413713014
+cache_factor_0.8,Wafer,wafer/mxfp4,142.70827949959997
+cache_factor_0.8,SiliconFlow,siliconflow/fp8,126.20870250179995
+cache_factor_0.8,Together,together/spot,126.20870250179995
+cache_factor_0.8,StreamLake,streamlake/fp8,126.20870250179995
+cache_factor_0.8,Fireworks,fireworks/spot,126.20870250179995
+cache_factor_0.8,StepFun,stepfun/fp8,126.20870250179995
+cache_factor_0.8,Parasail,parasail/fp8,126.20870250179995
+cache_factor_0.8,Krea,krea/fp8,127.66341340179993
+cache_factor_0.8,Fireworks,fireworks/flex,122.40348088499995
+cache_factor_0.8,Doubleword,doubleword/fp8/us,139.85243151087994
+cache_factor_0.8,Nex AGI,nex-agi,138.82957275197995
+cache_factor_0.8,Sail Research,sail-research/fp4/us,143.16930646871992
+cache_factor_0.8,Sail Research,sail-research/fp4,143.16930646871992
+cache_factor_0.8,Alchemy,alchemy/fp8,151.45044300215994
+cache_factor_0.8,Anyscale,anyscale,151.45044300215994
+cache_factor_0.8,Fireworks,fireworks/us/spot,157.76087812724992
+cache_factor_0.8,DeepInfra,deepinfra/fp8,168.60654995887992
+cache_factor_0.8,Cohere,cohere/fp8,170.63771038299993
+cache_factor_0.8,Reka,reka,173.7245062135999
+cache_factor_0.8,Makora,makora/fp8,173.7245062135999
+cache_factor_0.8,Relace,relace/fp8,168.27827000239992
+cache_factor_0.8,Inceptron,inceptron/fp4,175.17921711359992
+cache_factor_0.8,Featherless,featherless/fp8,182.08016422479994
+cache_factor_0.8,Inworld,inworld/us,176.6921835025199
+cache_factor_0.8,Ionstream,ionstream,244.42566723479996
+cache_factor_0.8,Venice,venice/fp8,207.69410096549993
+cache_factor_0.8,River,river,201.93392400287988
+cache_factor_0.8,PrimeIntellect,primeintellect,201.93392400287988
+cache_factor_0.8,Modal,modal,210.3478375029999
+cache_factor_0.8,InferenceNet,inference-net/fp8/us,248.0715168191999
+cache_factor_0.8,InferenceNet,inference-net/fp8,248.0715168191999
+cache_factor_0.8,Cloudflare,cloudflare/fp8,249.7917816525599
+cache_factor_0.8,DigitalOcean,digitalocean,252.4174050035999
+cache_factor_0.8,CoreWeave,coreweave/fp8,252.4174050035999
+cache_factor_0.8,Fireworks,fireworks,252.4174050035999
+cache_factor_0.8,DeepSeek,deepseek,252.4174050035999
+cache_factor_0.8,Alibaba,alibaba,277.6591455039599
+cache_factor_0.8,Doubleword,doubleword/fp8/eu,302.9008860043199
+cache_factor_0.8,Fireworks,fireworks/us,315.52175625449985
+cache_factor_0.8,Friendli,friendli,336.55654000479984
+cache_factor_0.8,Confidential AI,confidential-ai/fp8,345.72951930151976
+cache_factor_0.8,Crusoe,crusoe/fp8,361.44077609889183
+cache_factor_0.8,Together,together,403.86784800575975
+cache_factor_0.8,Modal,modal/fast,420.6956750059998
+cache_factor_0.8,Together,together/us,504.8348100071998
+cache_factor_0.8,BaseTen,baseten/us,546.9043775077997
+cache_factor_0.8,BaseTen,baseten,546.9043775077997
+cache_factor_0.8,Fireworks,fireworks/ultrafast,631.0435125089997
+cache_factor_0.8,Morph,morph/fast,1166.1512230719995
+cache_factor_0.8,InferenceNet,inference-net/us/fast,1213.5407659309997
+cache_factor_0.8,InferenceNet,inference-net/fast,1213.5407659309997
+cache_factor_0.8,BaseTen,baseten/fast,1093.8087550155994
+cache_factor_0.8,Chutes,chutes/fp8,1069.3185513927995
+cache_factor_0.8,Doubleword,doubleword/us/fast,1254.1951969735994
+cache_factor_0.8,Doubleword,doubleword/fast,1254.1951969735994
+cache_factor_0.8,Particle AI,particle-ai/us/fast,1177.9478900167994
+cache_factor_0.8,Inferact vLLM,inferact-vllm/fast,1880.1296116219994
+cache_factor_0.5,PrimaLabs,primalabs/mxfp4,133.885030656
+cache_factor_0.5,ModelRun,modelrun/fp4,131.134545777
+cache_factor_0.5,DekaLLM,dekallm,149.47191314399998
+cache_factor_0.5,Wafer,wafer/us,167.218756754
+cache_factor_0.5,Baidu,baidu,138.16029403649998
+cache_factor_0.5,Fireworks,fireworks/spot/flex,137.7894371625
+cache_factor_0.5,Morph,morph/fp8,170.845880049
+cache_factor_0.5,Doubleword,doubleword/fp8,189.072333914
+cache_factor_0.5,Pearl Research,pearl-research/fp4,192.476231546
+cache_factor_0.5,Tenstorrent,tenstorrent/fp8,206.55758131
+cache_factor_0.5,Pareto Inference,pareto-inference/fp8,202.266670469436
+cache_factor_0.5,Particle AI,particle-ai/us,227.87884224194002
+cache_factor_0.5,Hyperbolic,hyperbolic/fp4,234.045240046647
+cache_factor_0.5,Wafer,wafer/mxfp4,264.227424962
+cache_factor_0.5,SiliconFlow,siliconflow/fp8,276.32058807299995
+cache_factor_0.5,Together,together/spot,276.32058807299995
+cache_factor_0.5,StreamLake,streamlake/fp8,276.32058807299995
+cache_factor_0.5,Fireworks,fireworks/spot,276.32058807299995
+cache_factor_0.5,StepFun,stepfun/fp8,276.32058807299995
+cache_factor_0.5,Parasail,parasail/fp8,276.32058807299995
+cache_factor_0.5,Krea,krea/fp8,277.77529897299996
+cache_factor_0.5,Fireworks,fireworks/flex,275.578874325
+cache_factor_0.5,Doubleword,doubleword/fp8/us,298.3379052568
+cache_factor_0.5,Nex AGI,nex-agi,303.95264688030005
+cache_factor_0.5,Sail Research,sail-research/fp4/us,325.75437544920004
+cache_factor_0.5,Sail Research,sail-research/fp4,325.75437544920004
+cache_factor_0.5,Alchemy,alchemy/fp8,331.58470568760004
+cache_factor_0.5,Anyscale,anyscale,331.58470568760004
+cache_factor_0.5,Fireworks,fireworks/us/spot,345.40073509125
+cache_factor_0.5,DeepInfra,deepinfra/fp8,362.8329488408
+cache_factor_0.5,Cohere,cohere/fp8,369.76572185500004
+cache_factor_0.5,Reka,reka,371.83134839600007
+cache_factor_0.5,Makora,makora/fp8,371.83134839600007
+cache_factor_0.5,Relace,relace/fp8,368.42745076400007
+cache_factor_0.5,Inceptron,inceptron/fp4,373.2860592960001
+cache_factor_0.5,Featherless,featherless/fp8,378.144667828
+cache_factor_0.5,Inworld,inworld/us,386.84882330219995
+cache_factor_0.5,Ionstream,ionstream,440.4901708379999
+cache_factor_0.5,Venice,venice/fp8,425.9690366175
+cache_factor_0.5,River,river,442.11294091679997
+cache_factor_0.5,PrimeIntellect,primeintellect,442.11294091679997
+cache_factor_0.5,Modal,modal,460.53431345499996
+cache_factor_0.5,InferenceNet,inference-net/fp8/us,521.744886432
+cache_factor_0.5,InferenceNet,inference-net/fp8,521.744886432
+cache_factor_0.5,Cloudflare,cloudflare/fp8,548.3816819315999
+cache_factor_0.5,DigitalOcean,digitalocean,552.6411761459999
+cache_factor_0.5,CoreWeave,coreweave/fp8,552.6411761459999
+cache_factor_0.5,Fireworks,fireworks,552.6411761459999
+cache_factor_0.5,DeepSeek,deepseek,552.6411761459999
+cache_factor_0.5,Alibaba,alibaba,607.9052937606001
+cache_factor_0.5,Doubleword,doubleword/fp8/eu,663.1694113752001
+cache_factor_0.5,Fireworks,fireworks/us,690.8014701825
+cache_factor_0.5,Friendli,friendli,736.8549015280001
+cache_factor_0.5,Confidential AI,confidential-ai/fp8,770.3317099172
+cache_factor_0.5,Crusoe,crusoe/fp8,783.36750317582
+cache_factor_0.5,Together,together,884.2258818335999
+cache_factor_0.5,Modal,modal/fast,921.0686269099999
+cache_factor_0.5,Together,together/us,1105.2823522919998
+cache_factor_0.5,BaseTen,baseten/us,1197.389214983
+cache_factor_0.5,BaseTen,baseten,1197.389214983
+cache_factor_0.5,Fireworks,fireworks/ultrafast,1381.602940365
+cache_factor_0.5,Morph,morph/fast,2269.01405584
+cache_factor_0.5,InferenceNet,inference-net/us/fast,2306.191905803
+cache_factor_0.5,InferenceNet,inference-net/fast,2306.191905803
+cache_factor_0.5,BaseTen,baseten/fast,2394.778429966
+cache_factor_0.5,Chutes,chutes/fp8,2383.563427108
+cache_factor_0.5,Doubleword,doubleword/us/fast,2626.6467221959997
+cache_factor_0.5,Doubleword,doubleword/fast,2626.6467221959997
+cache_factor_0.5,Particle AI,particle-ai/us/fast,2578.9921553479994
+cache_factor_0.5,Inferact vLLM,inferact-vllm/fast,3544.63555367
+ttl_60m,PrimaLabs,primalabs/mxfp4,127.081841216
+ttl_60m,ModelRun,modelrun/fp4,15.480325297000002
+ttl_60m,DekaLLM,dekallm,44.022476824
+ttl_60m,Wafer,wafer/us,78.777294034
+ttl_60m,Baidu,baidu,13.151688076500001
+ttl_60m,Fireworks,fireworks/spot/flex,10.2296351625
+ttl_60m,Morph,morph/fp8,24.577307089
+ttl_60m,Doubleword,doubleword/fp8,25.795787353999998
+ttl_60m,Pearl Research,pearl-research/fp4,32.601279706
+ttl_60m,Tenstorrent,tenstorrent/fp8,53.485818910000006
+ttl_60m,Pareto Inference,pareto-inference/fp8,19.254071343996
+ttl_60m,Particle AI,particle-ai/us,49.02299186434
+ttl_60m,Hyperbolic,hyperbolic/fp4,22.282362347766995
+ttl_60m,Wafer,wafer/mxfp4,61.83253912199999
+ttl_60m,SiliconFlow,siliconflow/fp8,26.303376153000002
+ttl_60m,Together,together/spot,26.303376153000002
+ttl_60m,StreamLake,streamlake/fp8,26.303376153000002
+ttl_60m,Fireworks,fireworks/spot,26.303376153000002
+ttl_60m,StepFun,stepfun/fp8,26.303376153000002
+ttl_60m,Parasail,parasail/fp8,26.303376153000002
+ttl_60m,Krea,krea/fp8,27.758087053000004
+ttl_60m,Fireworks,fireworks/flex,20.459270325
+ttl_60m,Doubleword,doubleword/fp8/us,34.37415498479999
+ttl_60m,Nex AGI,nex-agi,28.933713768299995
+ttl_60m,Sail Research,sail-research/fp4/us,21.6518074812
+ttl_60m,Sail Research,sail-research/fp4,21.6518074812
+ttl_60m,Alchemy,alchemy/fp8,31.564051383600003
+ttl_60m,Anyscale,anyscale,31.564051383600003
+ttl_60m,Fireworks,fireworks/us/spot,32.87922019125
+ttl_60m,DeepInfra,deepinfra/fp8,39.341290968799996
+ttl_60m,Cohere,cohere/fp8,38.110236655
+ttl_60m,Reka,reka,41.876660556000004
+ttl_60m,Makora,makora/fp8,41.876660556000004
+ttl_60m,Relace,relace/fp8,35.071168204
+ttl_60m,Inceptron,inceptron/fp4,43.331371456
+ttl_60m,Featherless,featherless/fp8,51.591574707999996
+ttl_60m,Inworld,inworld/us,36.824726614199996
+ttl_60m,Ionstream,ionstream,113.93707771800001
+ttl_60m,Venice,venice/fp8,62.42360091749999
+ttl_60m,River,river,42.085401844799996
+ttl_60m,PrimeIntellect,primeintellect,42.085401844799996
+ttl_60m,Modal,modal,43.838960254999996
+ttl_60m,InferenceNet,inference-net/fp8/us,65.931193952
+ttl_60m,InferenceNet,inference-net/fp8,65.931193952
+ttl_60m,Cloudflare,cloudflare/fp8,51.068533867599996
+ttl_60m,DigitalOcean,digitalocean,52.606752306000004
+ttl_60m,CoreWeave,coreweave/fp8,52.606752306000004
+ttl_60m,Fireworks,fireworks,52.606752306000004
+ttl_60m,DeepSeek,deepseek,52.606752306000004
+ttl_60m,Alibaba,alibaba,57.86742753659999
+ttl_60m,Doubleword,doubleword/fp8/eu,63.128102767200005
+ttl_60m,Fireworks,fireworks/us,65.7584403825
+ttl_60m,Friendli,friendli,70.142336408
+ttl_60m,Confidential AI,confidential-ai/fp8,63.14016762919999
+ttl_60m,Crusoe,crusoe/fp8,80.63204997102
+ttl_60m,Together,together,84.17080368959999
+ttl_60m,Modal,modal/fast,87.67792050999999
+ttl_60m,Together,together/us,105.21350461200001
+ttl_60m,BaseTen,baseten/us,113.98129666300001
+ttl_60m,BaseTen,baseten,113.98129666300001
+ttl_60m,Fireworks,fireworks/ultrafast,131.516880765
+ttl_60m,Morph,morph/fast,432.15290704
+ttl_60m,InferenceNet,inference-net/us/fast,486.338730603
+ttl_60m,InferenceNet,inference-net/fast,486.338730603
+ttl_60m,BaseTen,baseten/fast,227.96259332600002
+ttl_60m,Chutes,chutes/fp8,194.63722478800003
+ttl_60m,Doubleword,doubleword/us/fast,340.775070356
+ttl_60m,Doubleword,doubleword/fast,340.775070356
+ttl_60m,Particle AI,particle-ai/us/fast,245.49817742799996
+ttl_60m,Inferact vLLM,inferact-vllm/fast,772.3358568700002
+ttl_15m,PrimaLabs,primalabs/mxfp4,127.10377619199998
+ttl_15m,ModelRun,modelrun/fp4,15.853219889000002
+ttl_15m,DekaLLM,dekallm,44.362468952
+ttl_15m,Wafer,wafer/us,79.062448722
+ttl_15m,Baidu,baidu,13.5547432605
+ttl_15m,Fireworks,fireworks/spot/flex,10.640915962500001
+ttl_15m,Morph,morph/fp8,25.048909072999997
+ttl_15m,Doubleword,doubleword/fp8,26.322226778
+ttl_15m,Pearl Research,pearl-research/fp4,33.116751642000004
+ttl_15m,Tenstorrent,tenstorrent/fp8,53.979355870000006
+ttl_15m,Pareto Inference,pareto-inference/fp8,19.844144133372
+ttl_15m,Particle AI,particle-ai/us,49.59966238337999
+ttl_15m,Hyperbolic,hyperbolic/fp4,22.965132345718995
+ttl_15m,Wafer,wafer/mxfp4,62.485104658
+ttl_15m,SiliconFlow,siliconflow/fp8,27.109486521
+ttl_15m,Together,together/spot,27.109486521
+ttl_15m,StreamLake,streamlake/fp8,27.109486521
+ttl_15m,Fireworks,fireworks/spot,27.109486521
+ttl_15m,StepFun,stepfun/fp8,27.109486521
+ttl_15m,Parasail,parasail/fp8,27.109486521
+ttl_15m,Krea,krea/fp8,28.564197421000003
+ttl_15m,Fireworks,fireworks/flex,21.281831925000002
+ttl_15m,Doubleword,doubleword/fp8/us,35.225232053599996
+ttl_15m,Nex AGI,nex-agi,29.8204351731
+ttl_15m,Sail Research,sail-research/fp4/us,22.632300908399998
+ttl_15m,Sail Research,sail-research/fp4,22.632300908399998
+ttl_15m,Alchemy,alchemy/fp8,32.531383825199995
+ttl_15m,Anyscale,anyscale,32.531383825199995
+ttl_15m,Fireworks,fireworks/us/spot,33.886858151249996
+ttl_15m,DeepInfra,deepinfra/fp8,40.384299077600005
+ttl_15m,Cohere,cohere/fp8,39.179566735
+ttl_15m,Reka,reka,42.940506892
+ttl_15m,Makora,makora/fp8,42.940506892
+ttl_15m,Relace,relace/fp8,36.145982028000006
+ttl_15m,Inceptron,inceptron/fp4,44.395217792000004
+ttl_15m,Featherless,featherless/fp8,52.644453556
+ttl_15m,Inworld,inworld/us,37.9532811294
+ttl_15m,Ionstream,ionstream,114.98995656600002
+ttl_15m,Venice,venice/fp8,63.5957511975
+ttl_15m,River,river,43.3751784336
+ttl_15m,PrimeIntellect,primeintellect,43.3751784336
+ttl_15m,Modal,modal,45.182477535
+ttl_15m,InferenceNet,inference-net/fp8/us,67.40083734400001
+ttl_15m,InferenceNet,inference-net/fp8,67.40083734400001
+ttl_15m,Cloudflare,cloudflare/fp8,52.67198061319999
+ttl_15m,DigitalOcean,digitalocean,54.218973042
+ttl_15m,CoreWeave,coreweave/fp8,54.218973042
+ttl_15m,Fireworks,fireworks,54.218973042
+ttl_15m,DeepSeek,deepseek,54.218973042
+ttl_15m,Alibaba,alibaba,59.6408703462
+ttl_15m,Doubleword,doubleword/fp8/eu,65.06276765039999
+ttl_15m,Fireworks,fireworks/us,67.77371630249999
+ttl_15m,Friendli,friendli,72.29196405600001
+ttl_15m,Confidential AI,confidential-ai/fp8,65.4203083844
+ttl_15m,Crusoe,crusoe/fp8,82.89782331694
+ttl_15m,Together,together,86.7503568672
+ttl_15m,Modal,modal/fast,90.36495507
+ttl_15m,Together,together/us,108.437946084
+ttl_15m,BaseTen,baseten/us,117.474441591
+ttl_15m,BaseTen,baseten,117.474441591
+ttl_15m,Fireworks,fireworks/ultrafast,135.54743260499998
+ttl_15m,Morph,morph/fast,438.07535056
+ttl_15m,InferenceNet,inference-net/us/fast,492.20633668299996
+ttl_15m,InferenceNet,inference-net/fast,492.20633668299996
+ttl_15m,BaseTen,baseten/fast,234.948883182
+ttl_15m,Chutes,chutes/fp8,201.69480331600002
+ttl_15m,Doubleword,doubleword/us/fast,348.14522229199997
+ttl_15m,Doubleword,doubleword/fast,348.14522229199997
+ttl_15m,Particle AI,particle-ai/us/fast,253.02187419599997
+ttl_15m,Inferact vLLM,inferact-vllm/fast,781.27435959
+ttl_5m,PrimaLabs,primalabs/mxfp4,127.236979008
+ttl_5m,ModelRun,modelrun/fp4,18.117667761
+ttl_5m,DekaLLM,dekallm,46.4271126
+ttl_5m,Wafer,wafer/us,80.79408533000002
+ttl_5m,Baidu,baidu,16.0023450045
+ttl_5m,Fireworks,fireworks/spot/flex,13.138468762499999
+ttl_5m,Morph,morph/fp8,27.912769617
+ttl_5m,Doubleword,doubleword/fp8,29.519094362
+ttl_5m,Pearl Research,pearl-research/fp4,36.247017818
+ttl_5m,Tenstorrent,tenstorrent/fp8,56.976419230000005
+ttl_5m,Pareto Inference,pareto-inference/fp8,23.427433086588
+ttl_5m,Particle AI,particle-ai/us,53.10156441602
+ttl_5m,Hyperbolic,hyperbolic/fp4,27.111336399351
+ttl_5m,Wafer,wafer/mxfp4,66.447888434
+ttl_5m,SiliconFlow,siliconflow/fp8,32.004690009
+ttl_5m,Together,together/spot,32.004690009
+ttl_5m,StreamLake,streamlake/fp8,32.004690009
+ttl_5m,Fireworks,fireworks/spot,32.004690009
+ttl_5m,StepFun,stepfun/fp8,32.004690009
+ttl_5m,Parasail,parasail/fp8,32.004690009
+ttl_5m,Krea,krea/fp8,33.459400909
+ttl_5m,Fireworks,fireworks/flex,26.276937524999997
+ttl_5m,Doubleword,doubleword/fp8/us,40.393501314400005
+ttl_5m,Nex AGI,nex-agi,35.2051590099
+ttl_5m,Sail Research,sail-research/fp4/us,28.5864667836
+ttl_5m,Sail Research,sail-research/fp4,28.5864667836
+ttl_5m,Alchemy,alchemy/fp8,38.4056280108
+ttl_5m,Anyscale,anyscale,38.4056280108
+ttl_5m,Fireworks,fireworks/us/spot,40.00586251125
+ttl_5m,DeepInfra,deepinfra/fp8,46.71809297840001
+ttl_5m,Cohere,cohere/fp8,45.673204015
+ttl_5m,Reka,reka,49.400843468000005
+ttl_5m,Makora,makora/fp8,49.400843468000005
+ttl_5m,Relace,relace/fp8,42.672920012
+ttl_5m,Inceptron,inceptron/fp4,50.855554368
+ttl_5m,Featherless,featherless/fp8,59.038188724
+ttl_5m,Inworld,inworld/us,44.806566012599994
+ttl_5m,Ionstream,ionstream,121.38369173400001
+ttl_5m,Venice,venice/fp8,70.7137766775
+ttl_5m,River,river,51.2075040144
+ttl_5m,PrimeIntellect,primeintellect,51.2075040144
+ttl_5m,Modal,modal,53.341150015000004
+ttl_5m,InferenceNet,inference-net/fp8/us,76.32542601600002
+ttl_5m,InferenceNet,inference-net/fp8,76.32542601600002
+ttl_5m,Cloudflare,cloudflare/fp8,62.4091064628
+ttl_5m,DigitalOcean,digitalocean,64.009380018
+ttl_5m,CoreWeave,coreweave/fp8,64.009380018
+ttl_5m,Fireworks,fireworks,64.009380018
+ttl_5m,DeepSeek,deepseek,64.009380018
+ttl_5m,Alibaba,alibaba,70.4103180198
+ttl_5m,Doubleword,doubleword/fp8/eu,76.8112560216
+ttl_5m,Fireworks,fireworks/us,80.0117250225
+ttl_5m,Friendli,friendli,85.345840024
+ttl_5m,Confidential AI,confidential-ai/fp8,79.2667411076
+ttl_5m,Crusoe,crusoe/fp8,96.65700819566
+ttl_5m,Together,together,102.4150080288
+ttl_5m,Modal,modal/fast,106.68230003000001
+ttl_5m,Together,together/us,128.018760036
+ttl_5m,BaseTen,baseten/us,138.686990039
+ttl_5m,BaseTen,baseten,138.686990039
+ttl_5m,Fireworks,fireworks/ultrafast,160.023450045
+ttl_5m,Morph,morph/fast,474.04011088
+ttl_5m,InferenceNet,inference-net/us/fast,527.8380899629999
+ttl_5m,InferenceNet,inference-net/fast,527.8380899629999
+ttl_5m,BaseTen,baseten/fast,277.373980078
+ttl_5m,Chutes,chutes/fp8,244.55280936399998
+ttl_5m,Doubleword,doubleword/us/fast,392.901368468
+ttl_5m,Doubleword,doubleword/fast,392.901368468
+ttl_5m,Particle AI,particle-ai/us/fast,298.71044008399997
+ttl_5m,Inferact vLLM,inferact-vllm/fast,835.55450711
+cache_write,PrimaLabs,primalabs/mxfp4,127.577547552
+cache_write,ModelRun,modelrun/fp4,16.277572569
+cache_write,DekaLLM,dekallm,44.85164844
+cache_write,Wafer,wafer/us,79.61798021000001
+cache_write,Baidu,baidu,14.005141360499998
+cache_write,Fireworks,fireworks/spot/flex,11.0813612625
+cache_write,Morph,morph/fp8,25.603984233
+cache_write,Doubleword,doubleword/fp8,26.936027978000002
+cache_write,Pearl Research,pearl-research/fp4,33.743823242000005
+cache_write,Tenstorrent,tenstorrent/fp8,54.632968270000006
+cache_write,Pareto Inference,pareto-inference/fp8,20.503526951772
+cache_write,Particle AI,particle-ai/us,50.34030221137999
+cache_write,Hyperbolic,hyperbolic/fp4,23.728113362319
+cache_write,Wafer,wafer/mxfp4,63.346545985999995
+cache_write,SiliconFlow,siliconflow/fp8,28.010282720999996
+cache_write,Together,together/spot,28.010282720999996
+cache_write,StreamLake,streamlake/fp8,28.010282720999996
+cache_write,Fireworks,fireworks/spot,28.010282720999996
+cache_write,StepFun,stepfun/fp8,28.010282720999996
+cache_write,Parasail,parasail/fp8,28.010282720999996
+cache_write,Krea,krea/fp8,29.464993621
+cache_write,Fireworks,fireworks/flex,22.162722525
+cache_write,Doubleword,doubleword/fp8/us,36.1966976536
+cache_write,Nex AGI,nex-agi,30.811310993099998
+cache_write,Sail Research,sail-research/fp4/us,23.697331868400003
+cache_write,Sail Research,sail-research/fp4,23.697331868400003
+cache_write,Alchemy,alchemy/fp8,33.6123392652
+cache_write,Anyscale,anyscale,33.6123392652
+cache_write,Fireworks,fireworks/us/spot,35.01285340125
+cache_write,DeepInfra,deepinfra/fp8,41.573813621599996
+cache_write,Cohere,cohere/fp8,40.387263535
+cache_write,Reka,reka,44.154838892
+cache_write,Makora,makora/fp8,44.154838892
+cache_write,Relace,relace/fp8,37.347043628
+cache_write,Inceptron,inceptron/fp4,45.609549791999996
+cache_write,Featherless,featherless/fp8,53.872055956000004
+cache_write,Inworld,inworld/us,39.214395809399996
+cache_write,Ionstream,ionstream,116.46771504600001
+cache_write,Venice,venice/fp8,64.9917330975
+cache_write,River,river,44.81645235359999
+cache_write,PrimeIntellect,primeintellect,44.81645235359999
+cache_write,Modal,modal,46.68380453499999
+cache_write,InferenceNet,inference-net/fp8/us,69.12478886399998
+cache_write,InferenceNet,inference-net/fp8,69.12478886399998
+cache_write,Cloudflare,cloudflare/fp8,54.48418933319999
+cache_write,DigitalOcean,digitalocean,56.02056544199999
+cache_write,CoreWeave,coreweave/fp8,56.02056544199999
+cache_write,Fireworks,fireworks,56.02056544199999
+cache_write,DeepSeek,deepseek,56.02056544199999
+cache_write,Alibaba,alibaba,61.622621986199995
+cache_write,Doubleword,doubleword/fp8/eu,67.2246785304
+cache_write,Fireworks,fireworks/us,70.0257068025
+cache_write,Friendli,friendli,74.694087256
+cache_write,Confidential AI,confidential-ai/fp8,67.9146699044
+cache_write,Crusoe,crusoe/fp8,85.45209559454
+cache_write,Together,together,89.63290470719998
+cache_write,Modal,modal/fast,93.36760906999999
+cache_write,Together,together/us,112.04113088399998
+cache_write,BaseTen,baseten/us,121.37789179100001
+cache_write,BaseTen,baseten,121.37789179100001
+cache_write,Fireworks,fireworks/ultrafast,140.051413605
+cache_write,Morph,morph/fast,445.54346524
+cache_write,InferenceNet,inference-net/us/fast,499.81585018699997
+cache_write,InferenceNet,inference-net/fast,499.81585018699997
+cache_write,BaseTen,baseten/fast,242.75578358200002
+cache_write,Chutes,chutes/fp8,209.41544611600003
+cache_write,Doubleword,doubleword/us/fast,356.73843909199996
+cache_write,Doubleword,doubleword/fast,356.73843909199996
+cache_write,Particle AI,particle-ai/us/fast,261.42930539599996
+cache_write,Inferact vLLM,inferact-vllm/fast,792.97303079
+discount_expiry,PrimaLabs,primalabs/mxfp4,127.07723539199999
+discount_expiry,ModelRun,modelrun/fp4,15.402026289
+discount_expiry,DekaLLM,dekallm,43.951086552
+discount_expiry,Wafer,wafer/us,78.71741832200001
+discount_expiry,Baidu,baidu,52.268224241999995
+discount_expiry,Fireworks,fireworks/spot/flex,10.1432759625
+discount_expiry,Morph,morph/fp8,24.478281873
+discount_expiry,Doubleword,doubleword/fp8,25.685247578000002
+discount_expiry,Pearl Research,pearl-research/fp4,32.493042842
+discount_expiry,Tenstorrent,tenstorrent/fp8,53.38218787
+discount_expiry,Pareto Inference,pareto-inference/fp8,19.130170072572
+discount_expiry,Particle AI,particle-ai/us,48.901904751379995
+discount_expiry,Hyperbolic,hyperbolic/fp4,22.138996864119
+discount_expiry,Wafer,wafer/mxfp4,61.69551585799999
+discount_expiry,SiliconFlow,siliconflow/fp8,26.134112120999998
+discount_expiry,Together,together/spot,26.134112120999998
+discount_expiry,StreamLake,streamlake/fp8,104.53644848399999
+discount_expiry,Fireworks,fireworks/spot,26.134112120999998
+discount_expiry,StepFun,stepfun/fp8,104.53644848399999
+discount_expiry,Parasail,parasail/fp8,52.268224241999995
+discount_expiry,Krea,krea/fp8,27.588823021000003
+discount_expiry,Fireworks,fireworks/flex,20.286551925
+discount_expiry,Doubleword,doubleword/fp8/us,34.1954490136
+discount_expiry,Nex AGI,nex-agi,52.268224241999995
+discount_expiry,Sail Research,sail-research/fp4/us,21.445927148400003
+discount_expiry,Sail Research,sail-research/fp4,21.445927148400003
+discount_expiry,Alchemy,alchemy/fp8,104.53644848399999
+discount_expiry,Anyscale,anyscale,62.7218690904
+discount_expiry,Fireworks,fireworks/us/spot,32.66764015125
+discount_expiry,DeepInfra,deepinfra/fp8,39.1222840376
+discount_expiry,Cohere,cohere/fp8,37.885702735
+discount_expiry,Reka,reka,41.653278092
+discount_expiry,Makora,makora/fp8,41.653278092
+discount_expiry,Relace,relace/fp8,34.845482828
+discount_expiry,Inceptron,inceptron/fp4,43.107988991999996
+discount_expiry,Featherless,featherless/fp8,51.370495156000004
+discount_expiry,Inworld,inworld/us,104.53644848399999
+discount_expiry,Ionstream,ionstream,113.715998166
+discount_expiry,Venice,venice/fp8,82.90330293000001
+discount_expiry,River,river,41.81457939359999
+discount_expiry,PrimeIntellect,primeintellect,41.81457939359999
+discount_expiry,Modal,modal,87.11370706999999
+discount_expiry,InferenceNet,inference-net/fp8/us,65.62260374399999
+discount_expiry,InferenceNet,inference-net/fp8,65.62260374399999
+discount_expiry,Cloudflare,cloudflare/fp8,50.731848133199996
+discount_expiry,DigitalOcean,digitalocean,52.268224241999995
+discount_expiry,CoreWeave,coreweave/fp8,52.268224241999995
+discount_expiry,Fireworks,fireworks,52.268224241999995
+discount_expiry,DeepSeek,deepseek,52.268224241999995
+discount_expiry,Alibaba,alibaba,57.4950466662
+discount_expiry,Doubleword,doubleword/fp8/eu,62.7218690904
+discount_expiry,Fireworks,fireworks/us,65.3352803025
+discount_expiry,Friendli,friendli,87.11370706999999
+discount_expiry,Confidential AI,confidential-ai/fp8,62.6613922244
+discount_expiry,Crusoe,crusoe/fp8,109.80313887799998
+discount_expiry,Together,together,83.62915878719998
+discount_expiry,Modal,modal/fast,174.22741413999998
+discount_expiry,Together,together/us,104.53644848399999
+discount_expiry,BaseTen,baseten/us,113.247819191
+discount_expiry,BaseTen,baseten,113.247819191
+discount_expiry,Fireworks,fireworks/ultrafast,130.670560605
+discount_expiry,Morph,morph/fast,430.90933456
+discount_expiry,InferenceNet,inference-net/us/fast,485.10667268299994
+discount_expiry,InferenceNet,inference-net/fast,485.10667268299994
+discount_expiry,BaseTen,baseten/fast,226.495638382
+discount_expiry,Chutes,chutes/fp8,193.15530091600002
+discount_expiry,Doubleword,doubleword/us/fast,339.22751349199996
+discount_expiry,Doubleword,doubleword/fast,339.22751349199996
+discount_expiry,Particle AI,particle-ai/us/fast,243.91837979599998
+discount_expiry,Inferact vLLM,inferact-vllm/fast,770.45898359
+time_of_day,PrimaLabs,primalabs/mxfp4,127.07723539199999
+time_of_day,ModelRun,modelrun/fp4,15.402026289
+time_of_day,DekaLLM,dekallm,43.951086552
+time_of_day,Wafer,wafer/us,78.71741832200001
+time_of_day,Baidu,baidu,13.067056060499999
+time_of_day,Fireworks,fireworks/spot/flex,10.1432759625
+time_of_day,Morph,morph/fp8,24.478281873
+time_of_day,Doubleword,doubleword/fp8,25.685247578000002
+time_of_day,Pearl Research,pearl-research/fp4,32.493042842
+time_of_day,Tenstorrent,tenstorrent/fp8,53.38218787
+time_of_day,Pareto Inference,pareto-inference/fp8,19.130170072572
+time_of_day,Particle AI,particle-ai/us,48.901904751379995
+time_of_day,Hyperbolic,hyperbolic/fp4,22.138996864119
+time_of_day,Wafer,wafer/mxfp4,61.69551585799999
+time_of_day,SiliconFlow,siliconflow/fp8,26.134112120999998
+time_of_day,Together,together/spot,26.134112120999998
+time_of_day,StreamLake,streamlake/fp8,26.134112120999998
+time_of_day,Fireworks,fireworks/spot,26.134112120999998
+time_of_day,StepFun,stepfun/fp8,26.134112120999998
+time_of_day,Parasail,parasail/fp8,26.134112120999998
+time_of_day,Krea,krea/fp8,27.588823021000003
+time_of_day,Fireworks,fireworks/flex,20.286551925
+time_of_day,Doubleword,doubleword/fp8/us,34.1954490136
+time_of_day,Nex AGI,nex-agi,28.7475233331
+time_of_day,Sail Research,sail-research/fp4/us,21.445927148400003
+time_of_day,Sail Research,sail-research/fp4,21.445927148400003
+time_of_day,Alchemy,alchemy/fp8,31.3609345452
+time_of_day,Anyscale,anyscale,31.3609345452
+time_of_day,Fireworks,fireworks/us/spot,32.66764015125
+time_of_day,DeepInfra,deepinfra/fp8,39.1222840376
+time_of_day,Cohere,cohere/fp8,37.885702735
+time_of_day,Reka,reka,41.653278092
+time_of_day,Makora,makora/fp8,41.653278092
+time_of_day,Relace,relace/fp8,34.845482828
+time_of_day,Inceptron,inceptron/fp4,43.107988991999996
+time_of_day,Featherless,featherless/fp8,51.370495156000004
+time_of_day,Inworld,inworld/us,36.5877569694
+time_of_day,Ionstream,ionstream,113.715998166
+time_of_day,Venice,venice/fp8,62.1774771975
+time_of_day,River,river,41.81457939359999
+time_of_day,PrimeIntellect,primeintellect,41.81457939359999
+time_of_day,Modal,modal,43.556853534999995
+time_of_day,InferenceNet,inference-net/fp8/us,65.62260374399999
+time_of_day,InferenceNet,inference-net/fp8,65.62260374399999
+time_of_day,Cloudflare,cloudflare/fp8,50.731848133199996
+time_of_day,DigitalOcean,digitalocean,52.268224241999995
+time_of_day,CoreWeave,coreweave/fp8,52.268224241999995
+time_of_day,Fireworks,fireworks,52.268224241999995
+time_of_day,DeepSeek,deepseek,57.002017452000224
+time_of_day,Alibaba,alibaba,62.70221919720026
+time_of_day,Doubleword,doubleword/fp8/eu,62.7218690904
+time_of_day,Fireworks,fireworks/us,65.3352803025
+time_of_day,Friendli,friendli,69.690965656
+time_of_day,Confidential AI,confidential-ai/fp8,62.6613922244
+time_of_day,Crusoe,crusoe/fp8,80.15629138093999
+time_of_day,Together,together,83.62915878719998
+time_of_day,Modal,modal/fast,87.11370706999999
+time_of_day,Together,together/us,104.53644848399999
+time_of_day,BaseTen,baseten/us,113.247819191
+time_of_day,BaseTen,baseten,113.247819191
+time_of_day,Fireworks,fireworks/ultrafast,130.670560605
+time_of_day,Morph,morph/fast,430.90933456
+time_of_day,InferenceNet,inference-net/us/fast,485.10667268299994
+time_of_day,InferenceNet,inference-net/fast,485.10667268299994
+time_of_day,BaseTen,baseten/fast,226.495638382
+time_of_day,Chutes,chutes/fp8,193.15530091600002
+time_of_day,Doubleword,doubleword/us/fast,339.22751349199996
+time_of_day,Doubleword,doubleword/fast,339.22751349199996
+time_of_day,Particle AI,particle-ai/us/fast,243.91837979599998
+time_of_day,Inferact vLLM,inferact-vllm/fast,770.45898359
