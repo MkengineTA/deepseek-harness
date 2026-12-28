@@ -1,0 +1,198 @@
+{
+ "data_cutoff_utc": "2026-12-28T17:43:57.962000+00:00",
+ "sessions": 63,
+ "sessions_with_billed_usage": 60,
+ "successful_calls": 14771,
+ "failed_attempts": 486,
+ "compactions": 59,
+ "retry_events": 469,
+ "generation_records": 14769,
+ "tokens": {
+  "inputTokens": 154110487,
+  "outputTokens": 14547109,
+  "cacheReadTokens": 6807795264,
+  "cacheWriteTokens": 0,
+  "reasoningTokens": 3534156
+ },
+ "message_tokens": {
+  "inputTokens": 125798095,
+  "outputTokens": 14208008,
+  "cacheReadTokens": 6807010560,
+  "cacheWriteTokens": 0,
+  "reasoningTokens": 3468223
+ },
+ "cache_by_ttl": {
+  "60m": 6805492352,
+  "15m": 6794524864,
+  "5m": 6727923456
+ },
+ "max_prompt_tokens_sum": 25015608,
+ "reasoning_tokens_true": 8719520,
+ "reasoning_tokens_local_reported": 3534156,
+ "reasoning_share_of_output_true": 0.5993988221302253,
+ "reasoning_share_of_output_local": 0.24294559145738168,
+ "cache": {
+  "token_weighted_all_billed": 0.9778637498822985,
+  "token_weighted_successful_messages": 0.9818546708469628,
+  "request_share_with_cache_read": 0.9659743991640544,
+  "session_rate_quantiles": {
+   "0": 0.0,
+   "0.5": 0.9772339841385008,
+   "0.9": 0.990287496631758,
+   "0.95": 0.9915139093513073,
+   "0.99": 0.9940450369212439,
+   "1.0": 0.9943002714769116
+  }
+ },
+ "cost": {
+  "actual_message_usd": 15.667283539999946,
+  "actual_failed_attempt_usd": 1.71685715,
+  "actual_compaction_usd": 0.7003926532,
+  "actual_total_usd": 18.084533343199947,
+  "ledger_total_usd": 16.86731994079999,
+  "key_usage_usd": 18.4835661,
+  "current_cloudflare_price_usd": 50.731848133199996
+ },
+ "performance": {
+  "latency_ms": {
+   "0": 360,
+   "0.5": 2109,
+   "0.9": 3118.0,
+   "0.95": 3798.199999999997,
+   "0.99": 17770.19999999994,
+   "1.0": 62411
+  },
+  "generation_time_ms": {
+   "0": 111,
+   "0.5": 4818,
+   "0.9": 17337.800000000007,
+   "0.95": 27524.39999999995,
+   "0.99": 60866.27999999995,
+   "1.0": 379287
+  },
+  "output_tokens": {
+   "0": 18,
+   "0.5": 439,
+   "0.9": 2120.2000000000007,
+   "0.95": 3385.0,
+   "0.99": 8347.599999999991,
+   "1.0": 46485
+  },
+  "prompt_tokens": {
+   "0": 9102,
+   "0.5": 484306,
+   "0.9": 742641.7999999999,
+   "0.95": 794882.2,
+   "0.99": 830251.52,
+   "1.0": 840652
+  },
+  "throughput_tokens_per_s": {
+   "0": 2.0682252532921432,
+   "0.5": 95.36373916321146,
+   "0.9": 142.10423609706368,
+   "0.95": 154.7665249418315,
+   "0.99": 184.68183947951425,
+   "1.0": 729.7297297297297
+  },
+  "local_ttft_ms": {
+   "0": 609,
+   "0.5": 2705,
+   "0.9": 3839.2000000000007,
+   "0.95": 4466.0,
+   "0.99": 18397.599999999948,
+   "1.0": 63131
+  },
+  "local_total_ms": {
+   "0": 1079,
+   "0.5": 5434,
+   "0.9": 17928.2,
+   "0.95": 28075.399999999972,
+   "0.99": 61509.87999999992,
+   "1.0": 379545
+  }
+ },
+ "concurrency": {
+  "max_active_sessions_5min": 7,
+  "active_session_distribution": {
+   "1": 372,
+   "2": 633,
+   "3": 355,
+   "4": 81,
+   "5": 32,
+   "6": 55,
+   "7": 4
+  },
+  "max_concurrent_requests": 12
+ },
+ "cost_concentration": [
+  {
+   "top_fraction": 0.05,
+   "top_sessions": 3,
+   "cost_share": 0.3124096142680834
+  },
+  {
+   "top_fraction": 0.1,
+   "top_sessions": 6,
+   "cost_share": 0.5259630116281536
+  },
+  {
+   "top_fraction": 0.2,
+   "top_sessions": 12,
+   "cost_share": 0.7551839630562935
+  },
+  {
+   "top_fraction": 0.5,
+   "top_sessions": 30,
+   "cost_share": 0.9652673451167476
+  }
+ ],
+ "rate_limits": {
+  "retry_events": 328,
+  "steps": 189,
+  "sessions_affected": 19,
+  "failed_steps": 9,
+  "total_stall_s": 2865.866
+ },
+ "price_history": [
+  {
+   "period": "P1",
+   "first_call_utc": "2026-12-19T21:02:38.318000000Z",
+   "last_call_utc": "2026-12-24T13:20:34.213000000Z",
+   "input_usd_per_m": 0.075,
+   "cache_read_usd_per_m": 0.0001,
+   "output_usd_per_m": 0.3,
+   "calls": 7511,
+   "actual_cost_usd": 6.687963
+  },
+  {
+   "period": "P2",
+   "first_call_utc": "2026-12-24T13:21:05.341000000Z",
+   "last_call_utc": "2026-12-26T22:34:25.480000000Z",
+   "input_usd_per_m": 0.075,
+   "cache_read_usd_per_m": 0.0,
+   "output_usd_per_m": 0.3,
+   "calls": 4259,
+   "actual_cost_usd": 4.382115
+  },
+  {
+   "period": "P3",
+   "first_call_utc": "2026-12-26T22:41:50.151000000Z",
+   "last_call_utc": "2026-12-28T15:14:02.887000000Z",
+   "input_usd_per_m": 0.125,
+   "cache_read_usd_per_m": 0.0,
+   "output_usd_per_m": 0.2,
+   "calls": 2708,
+   "actual_cost_usd": 3.511068
+  },
+  {
+   "period": "P4",
+   "first_call_utc": "2026-12-28T16:02:09.064000000Z",
+   "last_call_utc": "2026-12-28T17:43:52.667000000Z",
+   "input_usd_per_m": 0.15,
+   "cache_read_usd_per_m": 0.0038,
+   "output_usd_per_m": 0.12,
+   "calls": 291,
+   "actual_cost_usd": 1.086137
+  }
+ ]
+}

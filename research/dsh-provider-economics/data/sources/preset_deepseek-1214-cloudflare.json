@@ -1,0 +1,18 @@
+{
+ "slug": "deepseek-1214-cloudflare",
+ "status": "active",
+ "config": {
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": {
+   "only": [
+    "cloudflare"
+   ],
+   "allow_fallbacks": false
+  },
+  "reasoning": {
+   "enabled": true
+  }
+ },
+ "retrieved_at": "2026-12-28T17:40:00Z",
+ "source": "GET https://openrouter.ai/api/v1/presets/deepseek-1214-cloudflare (read-only; existing inference key; no secret values stored)"
+}

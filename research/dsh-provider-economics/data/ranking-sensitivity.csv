@@ -1,0 +1,41 @@
+weights,rank,provider_name,tag,composite_score
+balanced_50_20_20_10,1,Morph,morph/fp8,0.7063951887831789
+balanced_50_20_20_10,2,Relace,relace/fp8,0.4750012817472992
+balanced_50_20_20_10,3,DeepInfra,deepinfra/fp8,0.42449098706293464
+balanced_50_20_20_10,4,Makora,makora/fp8,0.39136336627684376
+balanced_50_20_20_10,5,Parasail,parasail/fp8,0.37614122539589046
+balanced_50_20_20_10,6,Particle AI,particle-ai/us,0.3122835830203801
+balanced_50_20_20_10,7,Morph,morph/fast,0.29500000000000004
+balanced_50_20_20_10,8,Particle AI,particle-ai/us/fast,0.29475
+balanced_50_20_20_10,9,InferenceNet,inference-net/us/fast,0.29350000000000004
+balanced_50_20_20_10,10,InferenceNet,inference-net/fast,0.29350000000000004
+cost_heavy_70_10_10_10,1,Morph,morph/fp8,0.6221961294946522
+cost_heavy_70_10_10_10,2,Relace,relace/fp8,0.4154153650636723
+cost_heavy_70_10_10_10,3,DeepInfra,deepinfra/fp8,0.3527242738294613
+cost_heavy_70_10_10_10,4,Makora,makora/fp8,0.31371012175973156
+cost_heavy_70_10_10_10,5,Parasail,parasail/fp8,0.22807061269794524
+cost_heavy_70_10_10_10,6,Particle AI,particle-ai/us,0.21449869616418393
+cost_heavy_70_10_10_10,7,Morph,morph/fast,0.195
+cost_heavy_70_10_10_10,8,Particle AI,particle-ai/us/fast,0.19475
+cost_heavy_70_10_10_10,9,InferenceNet,inference-net/us/fast,0.1935
+cost_heavy_70_10_10_10,10,InferenceNet,inference-net/fast,0.1935
+availability_heavy_40_20_30_10,1,Morph,morph/fp8,0.7546455143158316
+availability_heavy_40_20_30_10,2,Relace,relace/fp8,0.5426168985939608
+availability_heavy_40_20_30_10,3,DeepInfra,deepinfra/fp8,0.5016068136633804
+availability_heavy_40_20_30_10,4,Parasail,parasail/fp8,0.47614122539589043
+availability_heavy_40_20_30_10,5,Makora,makora/fp8,0.4734681576943305
+availability_heavy_40_20_30_10,6,Particle AI,particle-ai/us,0.40867649309727033
+availability_heavy_40_20_30_10,7,Morph,morph/fast,0.395
+availability_heavy_40_20_30_10,8,Particle AI,particle-ai/us/fast,0.39475
+availability_heavy_40_20_30_10,9,InferenceNet,inference-net/us/fast,0.3935
+availability_heavy_40_20_30_10,10,InferenceNet,inference-net/fast,0.3935
+equal_25_each,1,Morph,morph/fp8,0.7792452067264211
+equal_25_each,2,Parasail,parasail/fp8,0.570176531744863
+equal_25_each,3,Relace,relace/fp8,0.5688226653591051
+equal_25_each,4,DeepInfra,deepinfra/fp8,0.53854808358034
+equal_25_each,5,Makora,makora/fp8,0.51584717566163
+equal_25_each,6,Morph,morph/fast,0.4875
+equal_25_each,7,Particle AI,particle-ai/us/fast,0.486875
+equal_25_each,8,InferenceNet,inference-net/us/fast,0.48375
+equal_25_each,9,InferenceNet,inference-net/fast,0.48375
+equal_25_each,10,Particle AI,particle-ai/us,0.48214039156381355
