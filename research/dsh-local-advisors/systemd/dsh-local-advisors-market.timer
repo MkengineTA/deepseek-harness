@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily public DSH provider metadata refresh
+
+[Timer]
+OnBootSec=7min
+OnUnitActiveSec=24h
+RandomizedDelaySec=20min
+AccuracySec=10min
+Unit=dsh-local-advisors-market.service
+
+[Install]
+WantedBy=timers.target

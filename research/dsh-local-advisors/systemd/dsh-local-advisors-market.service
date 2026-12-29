@@ -1,0 +1,36 @@
+[Unit]
+Description=Refresh public DSH provider metadata
+
+[Service]
+Type=oneshot
+UMask=0077
+Environment=PATH=/usr/bin:/bin
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=%h/.local/libexec/dsh-local-advisors
+ExecStart=/usr/bin/python3 %h/.local/libexec/dsh-local-advisors/run-monitor.py market
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+CapabilityBoundingSet=
+LimitNOFILE=64
+MemoryMax=128M
+CPUQuota=5%
+TasksMax=8
+TimeoutStartSec=90s
+BindReadOnlyPaths=%h/.local/libexec/dsh-local-advisors
+BindPaths=%h/.local/state/dsh-local-advisors
+
+[Install]
+WantedBy=default.target
