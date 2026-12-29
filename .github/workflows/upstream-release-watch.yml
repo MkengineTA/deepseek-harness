@@ -5,6 +5,9 @@ on:
     - cron: '17 7 * * *'
   workflow_dispatch:
 
+env:
+  DSH_LEGACY_TYPESCRIPT_COMPILER: ${{ vars.DSH_LEGACY_TYPESCRIPT_COMPILER }}
+
 permissions:
   contents: read
 
