@@ -9,6 +9,7 @@ This reference describes how maintainers detect official DSH releases, review a 
 - [Release detection](#release-detection)
 - [Staging review](#staging-review)
 - [Local adaptations](#local-adaptations)
+- [Continuous local analysis](#continuous-local-analysis)
 - [Validation and privacy](#validation-and-privacy)
 - [Activation and rollback](#activation-and-rollback)
 - [Further exploration](#further-exploration)
@@ -44,6 +45,16 @@ Use the route allowlist in [scripts/openrouter-route-guard.ts](../scripts/openro
 Keep provider usage mapping in the LLM adapter that owns the upstream response. Keep invalid tool-argument recovery in the retry capability and persist model-visible recovery feedback before a retry. Change the agent loop only when the documented retry and plugin interfaces cannot provide the required behavior.
 
 For each retained adaptation, name its owning package or deployment overlay, exact upstream compatibility check, failure behavior, and removal condition in the pull request. Do not copy an old patch forward when a current upstream implementation already supplies the behavior; compare its tested behavior and edge cases first.
+
+<a id="continuous-local-analysis"></a>
+
+## Continuous local analysis
+
+[Provider Advisor and Efficiency Auditor](../research/dsh-local-advisors/README.md) use one local aggregate pipeline for provider economics and agent efficiency. The Advisor refreshes public OpenRouter endpoint metadata only for explicitly supplied public model IDs. Empirical ranks require actual bills joined to Session response IDs from an already-local generation export or Phase 2 observer log and compare cost per billed call; unobserved endpoint costs remain counterfactual. Reports compare qualified ranks and market prices with a prior snapshot, identify new security-eligible endpoints, and alert on material billing differences when actual and local estimates are present on the same telemetry row.
+
+The Auditor reads private Session events and available local telemetry without persisting raw prompts, reasoning text, tool arguments, session IDs, or generation IDs. It keeps missing token values separate from reported zero values, compares adjacent seven-day windows, and includes a trailing 28-day window. It reports retries, oversized tool results, duplicate-call signals, compaction, reasoning effort, subagent use, and measured helper-model bills when available.
+
+Reports and alert state stay in a private local directory. Identical alerts have a seven-day quiet period, and exit status `3` marks a new alert for an optional host notification. Local scheduling and desktop notifications remain host configuration; the analysis never changes routing, models, profiles, or active sessions.
 
 <a id="validation-and-privacy"></a>
 
