@@ -1154,7 +1154,7 @@ describe('adaptive tool-call recovery', () => {
       parameters: {},
       async execute() { executions++; return [{ type: 'text', text: 'counted' }] },
     }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-after-tool'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('recovery-after-tool'), {
       provider: 'mock',
       model: 'mock',
     })
@@ -1224,7 +1224,7 @@ describe('adaptive tool-call recovery', () => {
       parameters: {},
       async execute() { failures++; throw new Error('tool failed') },
     }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-partial-tools'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('recovery-partial-tools'), {
       provider: 'mock',
       model: 'mock',
     })
@@ -1252,7 +1252,7 @@ describe('adaptive tool-call recovery', () => {
       invalidToolArgumentsFailure(),
     ])
     ;({ ctx: context } = await harness(adapter, { mock: normalConfig({ maxRetries: 2 }) }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-exhausted'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('recovery-exhausted'), {
       provider: 'mock',
       model: 'mock',
     })
@@ -1310,7 +1310,7 @@ describe('adaptive tool-call recovery', () => {
       parameters: { value: { type: 'number', required: true } },
       async execute() { executions++; return [{ type: 'text', text: 'counted' }] },
     }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('schema-invalid'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('schema-invalid'), {
       provider: 'mock',
       model: 'mock',
     })
@@ -1341,7 +1341,7 @@ describe('adaptive tool-call recovery', () => {
       invalidToolArgumentsFailure(),
     ])
     ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig() }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('always-corrective-cap'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('always-corrective-cap'), {
       provider: 'mock',
       model: 'mock',
     })
@@ -1374,7 +1374,7 @@ describe('adaptive tool-call recovery', () => {
         return next()
       })
     }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-pre-cancel'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('recovery-pre-cancel'), {
       provider: 'mock',
       model: 'mock',
     })
@@ -1396,7 +1396,7 @@ describe('adaptive tool-call recovery', () => {
       textResponse('must not run'),
     ])
     ;({ ctx: context } = await harness(adapter, { mock: normalConfig() }))
-    const agent = await context.agentLoop.create(brandString<SessionId>('recovery-feedback-cancel'), {
+    const agent = await createTestAgent(context, brandString<SessionId>('recovery-feedback-cancel'), {
       provider: 'mock',
       model: 'mock',
     })

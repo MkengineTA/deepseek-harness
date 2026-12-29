@@ -1,0 +1,7 @@
+{
+  "sourceSha256": "2a0c13445bbc2bc1c4e9cd8f8213c8c0f4fe5773d286797e472ac9bfb4204584",
+  "routes": [
+    { "model": "fixture-model-a", "provider": "provider-a" },
+    { "model": "fixture-model-b", "provider": "provider-b" }
+  ]
+}

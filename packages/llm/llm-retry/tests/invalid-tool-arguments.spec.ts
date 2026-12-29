@@ -140,7 +140,7 @@ it('recovers invalid tool arguments with model-visible feedback instead of an un
     name: 'count', description: 'Count executions', parameters: {},
     async execute() { executions++; return [{ type: 'text', text: 'counted' }] },
   })))
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('invalid-tool-feedback'), { provider: 'deepseek-official', model: 'deepseek-flash' })
+  const agent = await createTestAgent(ctx, brandString<SessionId>('invalid-tool-feedback'), { provider: 'deepseek-official', model: 'deepseek-flash' })
   agent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'count once' }] }))
   await agent.whenIdle()
 

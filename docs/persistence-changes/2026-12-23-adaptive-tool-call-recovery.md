@@ -9,7 +9,7 @@ English | [中文](2026-12-23-adaptive-tool-call-recovery.zh.md)
 
 ## Summary
 
-Adds optional structured tool-call argument facts (tool name, fixed problem class, received length) and provider terminal reason to LLM failures, optional recovery strategy fields to llm/retry, and the attribution-only llm-recovery user-message source kind.
+Adds optional structured tool-call failure facts, provider stop reason, retry recovery fields, and an attribution-only recovery source kind.
 
 ## Table of Contents
 
@@ -27,48 +27,48 @@ id: 2026-12-23-adaptive-tool-call-recovery
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-11-25-latest-reminder-source"
-    after: "24caa02ab16f2135ddef6ad0474944b491ccd938df83e14cf5d9690f2f71b34b"
+    previous: "2026-12-16-browser-screenshot-css-viewport"
+    after: "431ea3295e585ee6b77adffe1e473052a4ca0359998de2d0a871c5c7b522024a"
     decision: same-version
   - root: "event:assistant/attempt"
-    previous: "2026-12-23-max-tokens-lowered-cap"
-    after: "4bab0fbef3178969faf83f8c6d8213245cb59ac3c84ce4c6393260e335db613b"
+    previous: "2026-12-16-browser-screenshot-css-viewport"
+    after: "2085c63fb3d0494ca1876f19fb03512462da61fd45095d5a8f7267962120ff4f"
     decision: same-version
   - root: "event:assistant/message"
-    previous: "2026-12-23-max-tokens-lowered-cap"
-    after: "113d08c907acdbfa442a575b7d6a011271050b22aa4962fb170db7537d6b5f6f"
+    previous: "2026-12-16-browser-screenshot-css-viewport"
+    after: "4794bb2361e1258aa2f206593306bac205566a20697794795daabcedbdadd044"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-11-25-latest-reminder-source"
-    after: "6af378940a9ac364024a956853773511d34d34f7d7325d732a152ed02ff950c7"
+    previous: "2026-12-16-browser-screenshot-css-viewport"
+    after: "ffcebc99341c7fbab6902e292a976f1095860506bd67b15cde04cb473fb4986a"
     decision: same-version
   - root: "event:llm/retry"
     previous: "2026-12-21-response-identifiers"
     after: "6d409b424e50b20cd368c514815d82ea653195cc172571605d6732636399a010"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-11-25-latest-reminder-source"
-    after: "966d34804de93d17ac18b00a57aa24fd09dd7e2aa6251003c5a431fce66b5286"
+    previous: "2026-12-16-browser-screenshot-css-viewport"
+    after: "eb23d0dd5c64d5a7c722482ae9e7b62337d7b6711073c08e3369484e6292cb45"
     decision: same-version
   - root: "event:turn/end"
     previous: "2026-12-21-response-identifiers"
     after: "a4265a1a76b43a8c3f8074531201e1ff35845260d1ea008965c828faf0692795"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-11-25-latest-reminder-source"
-    after: "e10024d715d29d0c92882cde02e12502c585b69e5c3237fea73e50f3eb09298f"
+    previous: "2026-12-16-browser-screenshot-css-viewport"
+    after: "1fd90815295089d2d427ce6ea51ae1341598cfcd7ed1dc5d74fa435df7b8df05"
     decision: same-version
 ```
 
 <a id="compatibility"></a>
 ## Compatibility
 
-Existing records remain valid: every added failure and retry field is optional, and readers that do not know them preserve the failure and retry chain without interpreting them. Older readers see a retry event without strategy or repeat as a normal retry, and an llm-recovery message as ordinary opaque user context; the source kind carries no authority, validation, or replay requirement, so replay and continuation logic continue to treat the original human input as the admitted work. The structured tool-call facts contain only a tool name, a fixed problem class, and the received length; they never contain raw arguments or parser text. This record describes the net change from the accepted baseline; an intermediate detail field from an earlier unmerged revision is not part of the transition.
+Previously accepted records remain unchanged. The dsh-v0.3.0-rc.4 Session seed validator accepted synthetic user/message records with an unknown non-empty source kind and existing llm/retry records with the optional recovery fields. New readers preserve the previous retry behavior when those fields are absent. The recovery source adds no authority, source-specific validation, or replay state, so older readers retain it as ordinary user context. The Session format version remains unchanged.
 
 <a id="verification"></a>
 ## Verification
 
-pnpm exec vitest run packages/llm/llm/tests packages/llm/llm-retry/tests packages/llm/llm-pi-ai/tests/completed-tool-arguments.spec.ts packages/llm/llm-pi-ai/tests/convert.spec.ts packages/llm/llm-deepseek/tests/stream.spec.ts: 567 tests passed. Full relevant suite, typecheck, lint, build and snapshot results are recorded in the pull request.
+The dsh-v0.3.0-rc.4 Session seed validator accepted synthetic unknown-source and retry-extension records. The adapted RC1 focused suite ran 35 files: 1,384 passed and 2 skipped.
 
 <a id="dev-note"></a>
 ## Dev Note
