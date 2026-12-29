@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for upstream-update-process.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upstream-update-process.md
+/dsh-upstream-update-process:
+  en: 11ff2308f1eb580a
+  zh: 2e3893c1de5afb33
+/dsh-upstream-update-process/contents:
+  en: e17f35f34f10bf88
+  zh: 0a33baecc2df5e0c
+/dsh-upstream-update-process/release-detection:
+  en: 2048df57d264c641
+  zh: 4e99aea30617dc29
+/dsh-upstream-update-process/staging-review:
+  en: 0ccbde066d1822dd
+  zh: 46f8dfb947cc0eb3
+/dsh-upstream-update-process/local-adaptations:
+  en: 7c64563f1b0ef34d
+  zh: 2baa1e1ae49f5a53
+/dsh-upstream-update-process/validation-and-privacy:
+  en: fb73c9578b543def
+  zh: 5d19f9ef6681aa61
+/dsh-upstream-update-process/activation-and-rollback:
+  en: 8a582c9a62bba4be
+  zh: 5eeedb1377bf2acd
+/dsh-upstream-update-process/further-exploration:
+  en: a5757af09bfc18a5
+  zh: 7a8730881814b8b7
+/dsh-upstream-update-process/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

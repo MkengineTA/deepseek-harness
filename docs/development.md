@@ -202,6 +202,10 @@ For pull requests, require `windows checks passed` in branch protection. Both `w
 
 The root [contributor instructions](../AGENTS.md#commands) summarize common commands, while [`package.json`](../package.json) and [scripts/run-gates.ts](../scripts/run-gates.ts) own the current script and gate inventories. Select the smallest checks that cover the changed surface. Documentation changes use `pnpm run doc-sync`; package-public behavior changes also update the owning README or JSDoc, and built-artifact checks require `pnpm run build` first.
 
+#### Upstream updates
+
+Use the [upstream update process](upstream-update-process.md) for a pinned official DSH release, a compatibility review, and a human-approved staging candidate.
+
 ### Profile runs
 
 Run the repository build separately before using these source-checkout demos:
