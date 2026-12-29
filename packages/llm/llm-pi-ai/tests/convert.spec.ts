@@ -11,12 +11,13 @@ import { toPiReplayState } from '../src/replay.ts'
 import { mapStopReason, mapUsage, toStreamChunks } from '../src/stream.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
-function usage(input = 0, output = 0, cacheRead = 0, cacheWrite = 0): Usage {
+function usage(input = 0, output = 0, cacheRead = 0, cacheWrite = 0, reasoning?: number): Usage {
   return {
     input,
     output,
     cacheRead,
     cacheWrite,
+    ...(reasoning === undefined ? {} : { reasoning }),
     totalTokens: input + output + cacheRead + cacheWrite,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
   }
@@ -1186,6 +1187,19 @@ describe('mapStopReason / mapUsage', () => {
       cacheWriteTokens: 2,
     })
     expect(mapUsage(usage(10, 5))).toEqual({ inputTokens: 10, outputTokens: 5, totalTokens: 15 })
+  })
+
+  it('preserves reported reasoning zero and omits missing or inconsistent values', () => {
+    expect(mapUsage(usage(10, 5, 0, 0, 0))).toEqual({
+      inputTokens: 10,
+      outputTokens: 5,
+      totalTokens: 15,
+      reasoningTokens: 0,
+    })
+    expect(mapUsage(usage(10, 5))).not.toHaveProperty('reasoningTokens')
+    expect(mapUsage(usage(10, 5, 0, 0, -1))).not.toHaveProperty('reasoningTokens')
+    expect(mapUsage(usage(10, 5, 0, 0, 6))).not.toHaveProperty('reasoningTokens')
+    expect(mapUsage(usage(10, 5, 0, 0, Number.NaN))).not.toHaveProperty('reasoningTokens')
   })
 })
 
