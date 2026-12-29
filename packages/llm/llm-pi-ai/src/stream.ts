@@ -16,18 +16,26 @@ import type { AssistantMessage, AssistantMessageEvent, ProviderResponse, Usage a
 import { toPiReplayState } from './replay.ts'
 
 /**
- * Map pi-ai usage (reasoning folded into output by pi-ai).
+ * Map pi-ai usage without double-counting reasoning already included in output.
  * @param usage - cumulative usage from the terminal pi-ai event.
- * @returns harness counts with pi-ai's exact total; cache fields appear only
- *   when non-zero (pi-ai reports zeros, not absence).
+ * @returns harness counts with pi-ai's exact total; a valid reported reasoning
+ *   count includes zero, while absent or inconsistent counts stay absent.
  */
 export function mapUsage(usage: PiUsage): TokenUsage {
+  const reportedReasoningTokens = usage.reasoning
+  const reasoningTokens = typeof reportedReasoningTokens === 'number'
+    && Number.isSafeInteger(reportedReasoningTokens)
+    && reportedReasoningTokens >= 0
+    && reportedReasoningTokens <= usage.output
+    ? reportedReasoningTokens
+    : undefined
   return {
     inputTokens: usage.input,
     outputTokens: usage.output,
     totalTokens: usage.totalTokens,
     ...usage.cacheRead > 0 ? { cacheReadTokens: usage.cacheRead } : {},
     ...usage.cacheWrite > 0 ? { cacheWriteTokens: usage.cacheWrite } : {},
+    ...reasoningTokens === undefined ? {} : { reasoningTokens },
   }
 }
 
