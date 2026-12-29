@@ -56,6 +56,17 @@ The Auditor reads private Session events and available local telemetry without p
 
 Reports and alert state stay in a private local directory. Identical alerts have a seven-day quiet period, and exit status `3` marks a new alert for an optional host notification. Local scheduling and desktop notifications remain host configuration; the analysis never changes routing, models, profiles, or active sessions.
 
+<a id="maintenance-priorities"></a>
+
+## Maintenance priorities
+
+Review report findings in this order:
+
+1. Reconcile actual provider bills with local tariff estimates and qualify per-call provider ranks only when bills join exactly to Session response IDs and aggregate quality and security evidence meet the Advisor's documented thresholds.
+2. Keep reasoning, cache, and cost usage complete, preserve missing-versus-zero semantics, and validate bounded invalid-tool recovery with Session replay.
+3. Check Cloudflare and Morph routes, transport guards, existing engineering plugins, and sandbox and network controls against each suitable upstream candidate in isolated runtime and Session stores.
+4. Consider further efficiency changes only when local reports quantify avoidable tokens, actual billed cost, or measured wall time and show the quality risk of the proposed change.
+
 <a id="validation-and-privacy"></a>
 
 ## Validation and privacy
