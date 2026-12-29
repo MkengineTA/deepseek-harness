@@ -6,7 +6,7 @@
 
 import { HarnessError } from './error.ts'
 import type { BuiltinLlmFailureCode } from './error.ts'
-import type { LlmFailure } from './types.ts'
+import type { LlmFailure, ToolCallArgumentFailure, ToolCallArgumentProblem } from './types.ts'
 
 /**
  * Detach serializable provider facts from a value thrown by an adapter.
@@ -72,6 +72,10 @@ function failureSnapshot(value: unknown): LlmFailure | undefined {
     const requestId = candidate.requestId
     const traceId = candidate.traceId
     const offloadImages = candidate.offloadImages
+    const toolCall = candidate.toolCall === undefined
+      ? undefined
+      : snapshotToolCallArgumentFailure(candidate.toolCall)
+    const providerStopReason = candidate.providerStopReason
     if (typeof message !== 'string' || message.length === 0
       || typeof code !== 'string' || code.length === 0
       || (status !== undefined && (!Number.isInteger(status) || status < 100 || status > 599))
@@ -79,7 +83,10 @@ function failureSnapshot(value: unknown): LlmFailure | undefined {
         && (!Number.isFinite(providerRetryAfterMs) || providerRetryAfterMs <= 0))
       || (requestId !== undefined && (typeof requestId !== 'string' || requestId.length === 0))
       || (traceId !== undefined && (typeof traceId !== 'string' || traceId.length === 0))
-      || (offloadImages !== undefined && (!Number.isSafeInteger(offloadImages) || offloadImages <= 0))) return undefined
+      || (offloadImages !== undefined && (!Number.isSafeInteger(offloadImages) || offloadImages <= 0))
+      || (candidate.toolCall !== undefined && toolCall === undefined)
+      || (providerStopReason !== undefined
+        && (typeof providerStopReason !== 'string' || providerStopReason.length === 0))) return undefined
     return Object.freeze({
       message,
       code,
@@ -88,10 +95,31 @@ function failureSnapshot(value: unknown): LlmFailure | undefined {
       ...requestId === undefined ? {} : { requestId },
       ...traceId === undefined ? {} : { traceId },
       ...offloadImages === undefined ? {} : { offloadImages },
+      ...toolCall === undefined ? {} : { toolCall },
+      ...providerStopReason === undefined ? {} : { providerStopReason },
     })
   } catch (_sdkFailureGetter) {
     return undefined
   }
+}
+
+const TOOL_CALL_ARGUMENT_PROBLEMS: ReadonlySet<string> = new Set<ToolCallArgumentProblem>([
+  'incomplete-json', 'invalid-json', 'not-object',
+])
+
+/** Validate and detach one tool-call argument failure from an adapter boundary. */
+function snapshotToolCallArgumentFailure(value: unknown): ToolCallArgumentFailure | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const candidate = value as Partial<ToolCallArgumentFailure>
+  const { toolName, problem, receivedLength } = candidate
+  if (typeof toolName !== 'string'
+    || typeof problem !== 'string' || !TOOL_CALL_ARGUMENT_PROBLEMS.has(problem)
+    || !Number.isSafeInteger(receivedLength) || (receivedLength as number) < 0) return undefined
+  return Object.freeze({
+    toolName,
+    problem,
+    receivedLength: receivedLength as number,
+  })
 }
 
 /** Read an SDK error message without letting an accessor replace the primary failure. */

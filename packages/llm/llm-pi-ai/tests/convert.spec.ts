@@ -11,12 +11,13 @@ import { toPiReplayState } from '../src/replay.ts'
 import { mapStopReason, mapUsage, toStreamChunks } from '../src/stream.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
-function usage(input = 0, output = 0, cacheRead = 0, cacheWrite = 0): Usage {
+function usage(input = 0, output = 0, cacheRead = 0, cacheWrite = 0, reasoning?: number): Usage {
   return {
     input,
     output,
     cacheRead,
     cacheWrite,
+    ...(reasoning === undefined ? {} : { reasoning }),
     totalTokens: input + output + cacheRead + cacheWrite,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
   }
@@ -825,6 +826,30 @@ describe('toStreamChunks', () => {
     expect(chunks[1]).toEqual({ type: 'tool-call-delta', index: 0, id: '', argumentsDelta: '{}' })
   })
 
+  it('keeps a provider failure finish when malformed tool arguments accompany it', async () => {
+    const malformed = {
+      type: 'toolCall' as const,
+      id: 'call-1',
+      name: 'f',
+      arguments: {},
+      argumentsError: 'Unterminated string in JSON\n\nReceived arguments:\n{"a"',
+    }
+    const partial = assistant({ content: [malformed] })
+    const message = assistant({ content: [malformed], stopReason: 'deferred' })
+    const chunks = await collect(toStreamChunks(feed(
+      { type: 'toolcall_start', contentIndex: 0, partial },
+      { type: 'toolcall_delta', contentIndex: 0, delta: '{"a"', partial },
+      { type: 'toolcall_end', contentIndex: 0, toolCall: malformed, partial },
+      { type: 'done', reason: 'deferred', message },
+    )))
+    const finish = chunks.find(chunk => chunk.type === 'finish')
+    expect(finish).toMatchObject({
+      type: 'finish',
+      reason: { kind: 'error', failure: { code: 'PI_AI_ERROR' } },
+    })
+    expect(finish).not.toMatchObject({ reason: { failure: { code: 'INVALID_TOOL_ARGUMENTS' } } })
+  })
+
   it('maps error events to error finish chunks (in-stream error style)', async () => {
     const error = assistant({ stopReason: 'error', errorMessage: 'boom', usage: usage(1, 0) })
     const chunks = await collect(toStreamChunks(feed(
@@ -1162,6 +1187,19 @@ describe('mapStopReason / mapUsage', () => {
       cacheWriteTokens: 2,
     })
     expect(mapUsage(usage(10, 5))).toEqual({ inputTokens: 10, outputTokens: 5, totalTokens: 15 })
+  })
+
+  it('preserves reported reasoning zero and omits missing or inconsistent values', () => {
+    expect(mapUsage(usage(10, 5, 0, 0, 0))).toEqual({
+      inputTokens: 10,
+      outputTokens: 5,
+      totalTokens: 15,
+      reasoningTokens: 0,
+    })
+    expect(mapUsage(usage(10, 5))).not.toHaveProperty('reasoningTokens')
+    expect(mapUsage(usage(10, 5, 0, 0, -1))).not.toHaveProperty('reasoningTokens')
+    expect(mapUsage(usage(10, 5, 0, 0, 6))).not.toHaveProperty('reasoningTokens')
+    expect(mapUsage(usage(10, 5, 0, 0, Number.NaN))).not.toHaveProperty('reasoningTokens')
   })
 })
 

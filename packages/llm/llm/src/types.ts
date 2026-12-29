@@ -5,7 +5,7 @@
  */
 
 import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
 import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
 import type { MessageId, ToolCallId, ProviderRequestId, ProviderTraceId, ReasoningEffortId } from './brand.ts'
 import type { Message, UserMessage } from './message.ts'
@@ -35,14 +35,31 @@ export type {
   AssistantMessage,
   DeveloperMessage,
   AssistantProviderMetadata,
+  ContextFormed,
   Message,
   MessageSource,
   MessageSourceMap,
   ModelMessageSource,
+  SystemMessage,
   ToolMessageSource,
   ToolResultMessage,
   UserMessage,
 } from './message.ts'
+export type { AssistantStreamRecord } from './assistant-stream.ts'
+export type { LlmCallConfig, LlmCallConfigAdapterDefaults } from './call-config.ts'
+
+/** Why completed tool-call arguments could not be executed. */
+export type ToolCallArgumentProblem = 'incomplete-json' | 'invalid-json' | 'not-object'
+
+/** Provider-neutral facts about one completed tool call rejected before dispatch. */
+export interface ToolCallArgumentFailure {
+  /** Tool name from the completed call. */
+  readonly toolName: string
+  /** Classification of the received argument text. */
+  readonly problem: ToolCallArgumentProblem
+  /** Number of UTF-16 code units received. */
+  readonly receivedLength: number
+}
 
 /** Serializable provider or transport failure facts; policy decides whether they are retryable. */
 export interface LlmFailure {
@@ -65,6 +82,17 @@ export interface LlmFailure {
    * selected occurrences in an `image/offload` event and retries the step.
    */
   readonly offloadImages?: number
+  /**
+   * Facts about a completed tool call whose arguments were rejected before any
+   * tool ran. Present with code `INVALID_TOOL_ARGUMENTS` when the adapter can
+   * classify the received argument text.
+   */
+  readonly toolCall?: ToolCallArgumentFailure
+  /**
+   * Provider-reported terminal reason when the failure occurred after a
+   * completed provider response.
+   */
+  readonly providerStopReason?: string
 }
 
 /** Plain text visible to the end user. */

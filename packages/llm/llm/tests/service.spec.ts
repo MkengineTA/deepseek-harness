@@ -31,7 +31,7 @@ import type {
 } from '@deepseek-ai/dsh-llm'
 
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -527,6 +527,47 @@ describe('LlmRuntime', () => {
           providerRetryAfterMs: 1_500,
           requestId: brandString<ProviderRequestId>('req-7'),
           traceId: brandString<ProviderTraceId>('trace-7'),
+        },
+      },
+    })
+  })
+
+  it('preserves tool-call argument facts in the terminal failure', async () => {
+    const failure = new LlmError(
+      'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
+      'INVALID_TOOL_ARGUMENTS',
+      {
+        toolCall: {
+          toolName: 'bash',
+          problem: 'incomplete-json',
+          receivedLength: 4,
+        },
+        providerStopReason: 'toolUse',
+      },
+    )
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    ctx.llm.registerAdapter(['test'], new ThrowingAdapter(failure))
+
+    const chunks = await collect(ctx.llm.stream({
+      provider: 'test',
+      model: 'test',
+      messages: [],
+    }))
+
+    expect(chunks.at(-1)).toEqual({
+      type: 'finish',
+      reason: {
+        kind: 'error',
+        failure: {
+          message: 'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
+          code: 'INVALID_TOOL_ARGUMENTS',
+          toolCall: {
+            toolName: 'bash',
+            problem: 'incomplete-json',
+            receivedLength: 4,
+          },
+          providerStopReason: 'toolUse',
         },
       },
     })

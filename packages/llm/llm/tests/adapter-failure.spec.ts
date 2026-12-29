@@ -62,6 +62,43 @@ describe('adapter failure normalization', () => {
     expect(normalizeLlmFailure(accessorBacked)).toEqual({ message: 'provider failed', code: 'UNKNOWN' })
   })
 
+  it('preserves validated tool-call failure facts, drops parser text, and rejects malformed facts', () => {
+    const valid = Object.assign(new Error('provider failed'), {
+      failure: {
+        message: 'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
+        code: 'INVALID_TOOL_ARGUMENTS',
+        providerStopReason: 'toolUse',
+        toolCall: {
+          toolName: 'bash',
+          problem: 'incomplete-json',
+          receivedLength: 4,
+          detail: 'Unterminated string near sk-secret-token-123',
+        },
+      },
+      code: 'INVALID_TOOL_ARGUMENTS',
+    })
+    expect(normalizeLlmFailure(valid)).toEqual({
+      message: 'Tool call "bash": incomplete JSON arguments (received 4 characters). No tool was executed.',
+      code: 'INVALID_TOOL_ARGUMENTS',
+      providerStopReason: 'toolUse',
+      toolCall: {
+        toolName: 'bash',
+        problem: 'incomplete-json',
+        receivedLength: 4,
+      },
+    })
+
+    const malformed = Object.assign(new Error('provider failed'), {
+      failure: {
+        message: 'provider failed',
+        code: 'INVALID_TOOL_ARGUMENTS',
+        toolCall: { toolName: 'bash', problem: 'unknown', receivedLength: 4 },
+      },
+      code: 'INVALID_TOOL_ARGUMENTS',
+    })
+    expect(normalizeLlmFailure(malformed)).toEqual({ message: 'provider failed', code: 'UNKNOWN' })
+  })
+
   it('falls back when an Error message accessor throws', () => {
     const error = new Error('provider failed')
     Object.defineProperty(error, 'message', { get() { throw new Error('message getter failed') } })
