@@ -2,7 +2,7 @@
 Description=Daily public DSH provider metadata refresh
 
 [Timer]
-OnBootSec=7min
+OnActiveSec=7min
 OnUnitActiveSec=24h
 RandomizedDelaySec=20min
 AccuracySec=10min
