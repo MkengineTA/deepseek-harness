@@ -30,6 +30,8 @@ Public uptime, latency, and throughput fields are included when OpenRouter expos
 
 Endpoints that pass the privacy and capability checks but lack workload qualification appear separately as counterfactual cost candidates. Their modeled cost does not establish quality, actual cache behavior, rate limits, or live performance. Unknown fields remain unknown; they do not pass an empirical qualification check. When a previous snapshot is supplied, reports detect qualified-rank changes, material price changes, and new security-eligible endpoints. A local billing difference of at least five percent creates a deduplicated alert when both billed and estimated cost are available for the same telemetry calls.
 
+Endpoint lists and ranks support cost and evidence comparisons. Inclusion is not a provider endorsement, certification, or guarantee.
+
 For compatibility with the Provider Economics work, `--market` also accepts its local `data/sources` directory when it contains `or_endpoints.json` and `all_providers.json`. No report or source dataset from that research is copied into this repository.
 
 ## Efficiency Auditor

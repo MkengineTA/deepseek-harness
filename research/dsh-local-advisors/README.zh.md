@@ -30,6 +30,8 @@ OpenRouter 公开的 uptime、latency 和 throughput 字段会一并纳入。每
 
 通过隐私和功能检查但尚未达到工作负载资格要求的 endpoint 会单独列为反事实成本候选。其估算成本不能证明质量、实际缓存行为、速率限制或在线性能。未知字段会继续保持未知，不会通过经验资格检查。提供先前快照后，报告会发现已资格 provider 的排名变化、重要价格变化和新的安全合格 endpoint。如果同一遥测调用同时存在实际账单和本地估算，且差异至少为 5%，程序会生成去重告警。
 
+Endpoint 列表和排名用于成本与证据比较。列入其中不代表推荐、认证或保证。
+
 为兼容 Provider Economics 研究，`--market` 也接受其本地 `data/sources` 目录，前提是其中包含 `or_endpoints.json` 和 `all_providers.json`。此处不会复制该研究的报告或来源数据集。
 
 ## Efficiency Auditor
