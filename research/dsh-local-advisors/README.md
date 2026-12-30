@@ -63,6 +63,8 @@ The CLI prints a local summary and returns exit code `3` for a new market or bil
 
 Price-only comparisons apply each public endpoint price to the same set of locally billed responses with complete token and cost fields. They keep uncached input, cache reads, cache writes, output, and request fees separate. Missing token kinds remain missing. These estimates do not establish equal cache behavior, provider qualification, or task quality.
 
+The report also compares prices within prompt/output-size bands. Each band reuses its own complete token mix and shows the observed provider-mix bill beside endpoint estimates. It reports reasoning tokens as a subset of output rather than as an extra charge.
+
 The billing ledger starts with the observer rows still retained when monitoring is first run. It cannot reconstruct rows that rotated out before the first capture; later rotation gaps appear in the report and raise a deduplicated local alert.
 
 ## Local monitoring preparation

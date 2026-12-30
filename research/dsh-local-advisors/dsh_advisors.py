@@ -589,14 +589,26 @@ def read_cost_observer_data(path: Path | None) -> tuple[dict[str, dict[str, Any]
                 prompt_band = "small" if prompt < 131_072 else "medium" if prompt < 524_288 else "large"
                 output_band = "short" if output < 1_024 else "medium" if output < 4_096 else "long"
                 band = bucket["workloadBands"].setdefault(f"{prompt_band}/{output_band}", {
-                    "responses": 0, "actualCostUsd": {"sum": 0.0, "reported": 0,
-                                                        "missing": 0, "reportedZero": 0},
-                    "promptTokens": 0, "outputTokens": 0,
+                    **new_workload_band(),
                 })
                 band["responses"] += 1
                 band["promptTokens"] += prompt
                 band["outputTokens"] += output
                 update_metric(band["actualCostUsd"], float(amount) if amount is not None else None)
+                update_metric(band["reasoningTokens"], observed_usage["reasoningTokens"])
+                if amount is not None and all(value is not None for value in
+                                              (uncached, output, cached, cache_write)):
+                    priced = band["pricingWorkload"]
+                    priced["completeRows"] += 1
+                    priced["inputTokens"] += int(uncached)
+                    priced["outputTokens"] += int(output)
+                    priced["cacheReadTokens"] += int(cached)
+                    priced["cacheWriteTokens"] += int(cache_write)
+                    priced["actualCostUsd"] += float(amount)
+                    reasoning = observed_usage["reasoningTokens"]
+                    if reasoning is not None:
+                        priced["reasoningTokenRows"] += 1
+                        priced["reasoningTokens"] += int(reasoning)
     for bucket in summary["providerModels"].values():
         bucket["actualCostCoverage"] = (
             bucket["actualCostUsd"]["reported"] / bucket["successfulRows"]
@@ -632,6 +644,20 @@ def new_billing_bucket(provider: str, model: str) -> dict[str, Any]:
         "pricingWorkload": {"completeRows": 0, "inputTokens": 0, "outputTokens": 0,
                             "cacheReadTokens": 0, "cacheWriteTokens": 0,
                             "actualCostUsd": 0.0},
+    }
+
+
+def new_workload_band() -> dict[str, Any]:
+    """Return an aggregate request-size band without per-request identifiers."""
+    return {
+        "responses": 0,
+        "actualCostUsd": {"sum": 0.0, "reported": 0, "missing": 0, "reportedZero": 0},
+        "promptTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": {"sum": 0, "reported": 0, "missing": 0, "reportedZero": 0},
+        "pricingWorkload": {"completeRows": 0, "inputTokens": 0, "outputTokens": 0,
+                            "cacheReadTokens": 0, "cacheWriteTokens": 0, "actualCostUsd": 0.0,
+                            "reasoningTokenRows": 0, "reasoningTokens": 0},
     }
 
 
@@ -697,14 +723,26 @@ def add_billing_row(day_bucket: dict[str, Any], row: dict[str, Any]) -> None:
     prompt_band = "small" if prompt < 131_072 else "medium" if prompt < 524_288 else "large"
     output_band = "short" if output < 1_024 else "medium" if output < 4_096 else "long"
     band = bucket["workloadBands"].setdefault(f"{prompt_band}/{output_band}", {
-        "responses": 0, "actualCostUsd": {"sum": 0.0, "reported": 0, "missing": 0,
-                                            "reportedZero": 0},
-        "promptTokens": 0, "outputTokens": 0,
+        **new_workload_band(),
     })
     band["responses"] += 1
     band["promptTokens"] += prompt
     band["outputTokens"] += output
     update_metric(band["actualCostUsd"], float(amount) if amount is not None else None)
+    reasoning = number(completion_details.get("reasoning_tokens"))
+    update_metric(band["reasoningTokens"], reasoning)
+    if amount is not None and all(number(value) is not None
+                                  for value in (uncached, output, cached, cache_write)):
+        priced = band["pricingWorkload"]
+        priced["completeRows"] += 1
+        priced["inputTokens"] += int(uncached)
+        priced["outputTokens"] += int(output)
+        priced["cacheReadTokens"] += int(cached)
+        priced["cacheWriteTokens"] += int(cache_write)
+        priced["actualCostUsd"] += float(amount)
+        if reasoning is not None:
+            priced["reasoningTokenRows"] += 1
+            priced["reasoningTokens"] += int(reasoning)
 
 
 def capture_cost_ledger(observer_path: Path | None, ledger_path: Path) -> dict[str, Any]:
@@ -829,16 +867,19 @@ def billing_ledger_summary(state: dict[str, Any]) -> dict[str, Any]:
             for finish, count in source.get("finishReasons", {}).items():
                 target["finishReasons"][finish] = target["finishReasons"].get(finish, 0) + count
             for name, band in source.get("workloadBands", {}).items():
-                target_band = target["workloadBands"].setdefault(name, {
-                    "responses": 0, "actualCostUsd": {"sum": 0.0, "reported": 0,
-                                                        "missing": 0, "reportedZero": 0},
-                    "promptTokens": 0, "outputTokens": 0,
-                })
+                target_band = target["workloadBands"].setdefault(name, new_workload_band())
                 target_band["responses"] += band["responses"]
                 target_band["promptTokens"] += band["promptTokens"]
                 target_band["outputTokens"] += band["outputTokens"]
                 for part in ("sum", "reported", "missing", "reportedZero"):
                     target_band["actualCostUsd"][part] += band["actualCostUsd"][part]
+                    target_band["reasoningTokens"][part] += band.get("reasoningTokens", {}).get(part, 0)
+                source_priced = band.get("pricingWorkload", {})
+                target_priced = target_band["pricingWorkload"]
+                for part in ("completeRows", "inputTokens", "outputTokens", "cacheReadTokens",
+                             "cacheWriteTokens", "actualCostUsd", "reasoningTokenRows",
+                             "reasoningTokens"):
+                    target_priced[part] += source_priced.get(part, 0)
     for target in models.values():
         target["actualCostCoverage"] = (
             target["actualCostUsd"]["reported"] / target["successfulRows"]
@@ -857,6 +898,16 @@ def billing_ledger_summary(state: dict[str, Any]) -> dict[str, Any]:
             metric = band["actualCostUsd"]
             band["actualCostPerMillionReportedTokensUsd"] = (
                 metric["sum"] * 1_000_000 / total_tokens if metric["reported"] and total_tokens else None)
+            band["reasoningTokens"]["missing"] = max(
+                band["reasoningTokens"]["missing"],
+                band["responses"] - band["reasoningTokens"]["reported"])
+            band["reasoningShareOfOutput"] = (
+                band["reasoningTokens"]["sum"] / band["outputTokens"]
+                if band["reasoningTokens"]["reported"] == band["responses"]
+                and band["outputTokens"] else None)
+            band["pricingWorkload"]["tokenCoverage"] = (
+                band["pricingWorkload"]["completeRows"] / band["responses"]
+                if band["responses"] else 0.0)
     return {
         "available": bool(state.get("days")), "schema": state.get("schema"),
         "capturedDays": len(state.get("days", {})),
@@ -1227,6 +1278,26 @@ def provider_advice(session: dict[str, Any], telemetry: dict[str, Any],
         for name in standardized:
             standardized[name] += source.get(name, 0)
     has_standardized_workload = standardized["completeRows"] > 0
+    standardized_bands: dict[str, dict[str, Any]] = {}
+    for row in billed.values():
+        if row.get("model") != market.get("modelId"):
+            continue
+        for band_name, band in row.get("workloadBands", {}).items():
+            source = band.get("pricingWorkload", {})
+            if source.get("completeRows", 0) <= 0:
+                continue
+            target = standardized_bands.setdefault(band_name, {
+                "responses": 0, "completeRows": 0, "inputTokens": 0, "outputTokens": 0,
+                "cacheReadTokens": 0, "cacheWriteTokens": 0, "actualCostUsd": 0.0,
+                "reasoningTokenRows": 0, "reasoningTokens": 0, "observedProviders": [],
+            })
+            target["responses"] += band.get("responses", 0)
+            for name in ("completeRows", "inputTokens", "outputTokens", "cacheReadTokens",
+                         "cacheWriteTokens", "actualCostUsd", "reasoningTokenRows",
+                         "reasoningTokens"):
+                target[name] += source.get(name, 0)
+            if row["provider"] not in target["observedProviders"]:
+                target["observedProviders"].append(row["provider"])
     endpoints: list[dict[str, Any]] = []
     for endpoint in market.get("endpoints", []):
         if not isinstance(endpoint, dict) or not isinstance(endpoint.get("provider_name"), str):
@@ -1261,6 +1332,31 @@ def provider_advice(session: dict[str, Any], telemetry: dict[str, Any],
             endpoint, standardized["inputTokens"], standardized["outputTokens"],
             standardized["cacheReadTokens"], standardized["cacheWriteTokens"],
             standardized["completeRows"]) if has_standardized_workload else None)
+        band_comparisons: dict[str, dict[str, Any]] = {}
+        for band_name, band in sorted(standardized_bands.items()):
+            band_estimated = cost_estimate(
+                endpoint, band["inputTokens"], band["outputTokens"],
+                band["cacheReadTokens"], band["cacheWriteTokens"], band["completeRows"])
+            if band_estimated is None:
+                continue
+            band_comparisons[band_name] = {
+                "observedResponses": band["responses"],
+                "completeBilledRows": band["completeRows"],
+                "tokenCoverage": (band["completeRows"] / band["responses"]
+                                  if band["responses"] else 0.0),
+                "uncachedInputTokens": band["inputTokens"],
+                "cacheReadTokens": band["cacheReadTokens"],
+                "cacheWriteTokens": band["cacheWriteTokens"],
+                "outputTokens": band["outputTokens"],
+                "reasoningTokens": (band["reasoningTokens"]
+                                    if band["reasoningTokenRows"] == band["completeRows"]
+                                    else None),
+                "observedProviders": sorted(band["observedProviders"]),
+                "observedReferenceBilledCostUsd": band["actualCostUsd"],
+                "observedReferenceCostPerCompleteCallUsd": band["actualCostUsd"] / band["completeRows"],
+                "sameWorkloadCostUsd": float(band_estimated),
+                "sameWorkloadCostPerCallUsd": float(band_estimated / band["completeRows"]),
+            }
         blockers = safe_endpoint(endpoint, policies)
         if estimated is None and standardized_estimated is None:
             blockers.append("current price or token telemetry is incomplete")
@@ -1336,6 +1432,7 @@ def provider_advice(session: dict[str, Any], telemetry: dict[str, Any],
             "sameWorkloadCostUsd": (float(standardized_estimated)
                                     if standardized_estimated is not None else None),
             "sameWorkloadCalls": standardized["completeRows"] if has_standardized_workload else 0,
+            "workloadBandComparisons": band_comparisons,
             "pricing": endpoint.get("pricing") if isinstance(endpoint.get("pricing"), dict) else {},
             "safetyBlockers": blockers,
             "qualificationBlockers": qualification,
@@ -1348,10 +1445,19 @@ def provider_advice(session: dict[str, Any], telemetry: dict[str, Any],
                             key=lambda row: (row["counterfactualCostUsd"], row["provider"]))
     price_comparisons = sorted((row for row in endpoints if row["sameWorkloadCostUsd"] is not None),
                                key=lambda row: (row["sameWorkloadCostUsd"], row["provider"]))
+    price_comparisons_by_band: dict[str, list[dict[str, Any]]] = {}
+    for band_name in standardized_bands:
+        band_rows = [row for row in endpoints if band_name in row["workloadBandComparisons"]]
+        band_rows.sort(key=lambda row: (
+            row["workloadBandComparisons"][band_name]["sameWorkloadCostUsd"], row["provider"]))
+        if band_rows:
+            price_comparisons_by_band[band_name] = band_rows
     return {"marketAvailable": True, "marketCapturedAt": market.get("capturedAt"),
             "modelId": market.get("modelId"), "empiricallyQualified": qualified,
             "counterfactual": counterfactual, "priceComparisons": price_comparisons,
             "standardizedWorkload": (standardized if has_standardized_workload else None),
+            "standardizedWorkloadBands": standardized_bands,
+            "priceComparisonsByWorkloadBand": price_comparisons_by_band,
             "allEndpoints": endpoints}
 
 
@@ -1774,6 +1880,17 @@ def markdown(report: dict[str, Any]) -> str:
             for row in advisor["priceComparisons"]:
                 blockers = ", ".join(row["safetyBlockers"]) or "none"
                 lines.append(f"| {row['provider']} | {row.get('endpoint') or 'unknown'} | {row['sameWorkloadCostUsd']:.6f} | {row['observedCalls']} | {blockers} |")
+            if advisor.get("priceComparisonsByWorkloadBand"):
+                lines.extend(["", "### Same-workload cost by request-size band", "",
+                              "Each band uses complete token and billed-cost fields. The observed reference bill comes from the listed provider mix; endpoint estimates remain price-only counterfactuals.", "",
+                              "| Band | Candidate provider | Endpoint | Complete billed responses | Observed reference providers | Reference USD/response | Estimated USD/response | Security blockers |",
+                              "|---|---|---|---:|---|---:|---:|---|"])
+                for band_name, rows in sorted(advisor["priceComparisonsByWorkloadBand"].items()):
+                    for row in rows[:5]:
+                        band = row["workloadBandComparisons"][band_name]
+                        blockers = ", ".join(row["safetyBlockers"]) or "none"
+                        references = ", ".join(band["observedProviders"]) or "unknown"
+                        lines.append(f"| {band_name} | {row['provider']} | {row.get('endpoint') or 'unknown'} | {band['completeBilledRows']} | {references} | {band['observedReferenceCostPerCompleteCallUsd']:.6f} | {band['sameWorkloadCostPerCallUsd']:.6f} | {blockers} |")
     billing = report.get("billingLedger")
     if isinstance(billing, dict):
         lines.extend(["", "## Incremental billed cost ledger", ""])

@@ -198,6 +198,13 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(measured["cacheReadTokens"], 20)
         self.assertEqual(measured["cacheWriteTokens"], 100)
         self.assertEqual(measured["completeRows"], 1)
+        measured_band = billing["providerModels"][0]["workloadBands"]["small/short"]
+        self.assertEqual(measured_band["pricingWorkload"]["completeRows"], 1)
+        self.assertEqual(measured_band["pricingWorkload"]["inputTokens"], 74)
+        self.assertEqual(measured_band["pricingWorkload"]["cacheReadTokens"], 20)
+        self.assertEqual(measured_band["pricingWorkload"]["cacheWriteTokens"], 100)
+        self.assertEqual(measured_band["reasoningTokens"]["missing"], 1)
+        self.assertIsNone(measured_band["reasoningShareOfOutput"])
         market = {"schema": 1, "capturedAt": "synthetic", "modelId": "synthetic/model",
                   "providers": [{"name": name, "dataPolicy": {
                       "hasRecordedPolicy": True, "training": False,
@@ -217,6 +224,37 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(output["priceComparisons"][0]["sameWorkloadCalls"], 1)
         self.assertLess(output["priceComparisons"][0]["sameWorkloadCostUsd"],
                         output["priceComparisons"][1]["sameWorkloadCostUsd"])
+        band_rows = {row["provider"]: row["workloadBandComparisons"]["small/short"]
+                     for row in output["priceComparisonsByWorkloadBand"]["small/short"]}
+        self.assertEqual(band_rows["Morph"]["sameWorkloadCostUsd"], 0.00001583)
+        self.assertEqual(band_rows["Morph"]["observedResponses"], 1)
+        self.assertEqual(band_rows["Morph"]["tokenCoverage"], 1.0)
+        self.assertEqual(band_rows["Morph"]["observedReferenceBilledCostUsd"], 0.00001583)
+        self.assertEqual(band_rows["Morph"]["observedProviders"], ["Morph"])
+        self.assertEqual(band_rows["Morph"]["reasoningTokens"], None)
+        self.assertAlmostEqual(band_rows["Cloud"]["sameWorkloadCostUsd"], 0.000027376)
+
+    def test_workload_band_keeps_missing_cache_fields_unknown(self) -> None:
+        day = {"providerModels": {}, "unclassifiedRows": 0}
+        advisor.add_billing_row(day, {"type": "completed", "status": 200,
+            "generationId": "gen-missing-cache", "provider": "Synthetic",
+            "servedModel": "synthetic/model", "usage": {"cost": "0.01",
+                "prompt_tokens": 120, "completion_tokens": 2}})
+        billing = advisor.billing_ledger_summary({"schema": "dsh.local-advisors.billing/1",
+                                                  "days": {"2026-12-29": day}})
+        band = billing["providerModels"][0]["workloadBands"]["small/short"]
+        self.assertEqual(band["pricingWorkload"]["completeRows"], 0)
+        self.assertEqual(band["reasoningTokens"]["missing"], 1)
+        self.assertIsNone(band["reasoningShareOfOutput"])
+        market = {"schema": 1, "capturedAt": "synthetic", "modelId": "synthetic/model",
+                  "providers": [], "endpoints": [{"provider_name": "Synthetic",
+                      "tag": "synthetic/fp8", "quantization": "fp8", "status": 0,
+                      "supported_parameters": ["tools"],
+                      "pricing": {"prompt": "0.000001", "completion": "0.000001"}}]}
+        output = advisor.provider_advice({"providerModels": []}, {"providerModels": {}},
+                                         market, {}, billing)
+        self.assertEqual(output["priceComparisons"], [])
+        self.assertEqual(output["priceComparisonsByWorkloadBand"], {})
 
     def test_cache_rate_uses_total_prompt_and_requires_complete_fields(self) -> None:
         def bucket(input_tokens: int, read_tokens: int, write_tokens: int | None) -> dict:
